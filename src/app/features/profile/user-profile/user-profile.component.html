@@ -85,7 +85,7 @@
 
         <div class="hero-badges-row">
           <span class="hero-badge badge-tier">
-            ⚡ {{ authService.currentUser()?.role === 'admin' ? 'Administrator' : 'Beta Explorer' }}
+            ⚡ {{ authService.currentUser()?.role === 'admin' ? 'Administrator' : 'Member' }}
           </span>
           <span class="hero-badge badge-date">
             📅 Member since {{ memberSince() }}
@@ -479,7 +479,7 @@
               <p class="mind-headline">{{ myMind()?.headline || 'No headline set yet.' }}</p>
 
               <div class="mind-meta-pills">
-                <span class="meta-pill">Consultations: <strong>Free (Beta)</strong></span>
+                <span class="meta-pill">Consultations: <strong>Free</strong></span>
                 <span class="meta-pill">Sources: <strong>{{ myMind()?.sources?.length || 0 }} docs</strong></span>
                 <span class="meta-pill">Trained Q&amp;A: <strong>{{ myMind()?.audience_questions?.length || 0 }}</strong></span>
               </div>
