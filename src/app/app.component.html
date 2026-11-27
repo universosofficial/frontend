@@ -1,30 +1,44 @@
 <router-outlet></router-outlet>
 
-<!-- Figma-Level Luxury Boot Preloader (Virtual Human) -->
+<!-- Apple / Figma Grade Luxury Boot Preloader -->
 @if (isLoadingApp()) {
   <div class="vh-splash" [class.fade-out]="isFadingOut()">
+    <div class="vh-splash-glow"></div>
+
     <div class="vh-splash-content">
-      <div class="vh-splash-logo-badge">
-        <svg class="vh-splash-icon" viewBox="0 0 28 28" fill="none">
+      <div class="vh-splash-badge">
+        <svg viewBox="0 0 28 28" fill="none" class="vh-splash-svg">
+          <defs>
+            <linearGradient id="vhGradSplash" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8357FF"/>
+              <stop offset="100%" stop-color="#6035D0"/>
+            </linearGradient>
+          </defs>
+          <rect width="28" height="28" rx="8" fill="url(#vhGradSplash)"/>
           <circle cx="14" cy="9.5" r="3.25" fill="#FFFFFF"/>
           <path d="M7 21.5C7 17.634 10.134 14.5 14 14.5C17.866 14.5 21 17.634 21 21.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
           <path d="M20.5 4.5L21.2 6.3L23 7L21.2 7.7L20.5 9.5L19.8 7.7L18 7L19.8 6.3L20.5 4.5Z" fill="#FFFFFF"/>
         </svg>
       </div>
 
-      <div class="vh-splash-name">Virtual Human</div>
-      <div class="vh-splash-sub">Sovereign AI Companions</div>
+      <h1 class="vh-splash-title">Virtual Human</h1>
 
-      <div class="vh-splash-track">
-        <div class="vh-splash-bar"></div>
+      <div class="vh-splash-spinner-wrap">
+        <svg class="vh-apple-spinner" viewBox="0 0 24 24" fill="none">
+          <line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="1.0"/>
+          <line x1="19.07" y1="4.93" x2="16.24" y2="7.76" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.875"/>
+          <line x1="22" y1="12" x2="18" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+          <line x1="19.07" y1="19.07" x2="16.24" y2="16.24" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.625"/>
+          <line x1="12" y1="22" x2="12" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <line x1="4.93" y1="19.07" x2="7.76" y2="16.24" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.375"/>
+          <line x1="2" y1="12" x2="6" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.25"/>
+          <line x1="4.93" y1="4.93" x2="7.76" y2="7.76" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.125"/>
+        </svg>
       </div>
     </div>
 
     <div class="vh-splash-footer">
-      <svg viewBox="0 0 20 20" fill="currentColor">
-        <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
-      </svg>
-      <span>100% Free &bull; Private &amp; Sovereign AI</span>
+      Virtual Human
     </div>
   </div>
 }
