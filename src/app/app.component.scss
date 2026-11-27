@@ -8,22 +8,28 @@
 }
 
 /* ========================================================
-   AUTHENTIC WHATSAPP-STYLE PRELOADER (SIMPLE, CLEAN & FAST)
+   FIGMA-LEVEL LUXURY BOOT PRELOADER (Virtual Human)
    ======================================================== */
-.wa-splash {
+.vh-splash {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
-  background-color: var(--wa-bg-panel, #111b21);
+  background: #0f172a radial-gradient(circle at center, rgba(104, 66, 194, 0.16) 0%, rgba(15, 23, 42, 1) 75%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   z-index: 99999;
   user-select: none;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: opacity;
+
+  :host-context([data-theme="light"]) &,
+  .wa-theme-light & {
+    background: #f8fafc radial-gradient(circle at center, rgba(104, 66, 194, 0.08) 0%, rgba(248, 250, 252, 1) 75%);
+  }
 
   &.fade-out {
     opacity: 0;
@@ -31,82 +37,126 @@
   }
 }
 
-.wa-splash-content {
+.vh-splash-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
 }
 
-.wa-splash-icon {
-  width: 52px;
-  height: 52px;
-  color: var(--wa-teal, #00a884);
+.vh-splash-logo-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #7852e2 0%, #6842c2 100%);
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 12px 36px rgba(104, 66, 194, 0.42);
+  animation: vhSplashPulse 2.8s ease-in-out infinite;
 
-  svg {
-    width: 100%;
-    height: 100%;
+  .vh-splash-icon {
+    width: 36px;
+    height: 36px;
   }
 }
 
-.wa-splash-track {
-  width: 280px;
-  height: 3px;
-  background-color: var(--wa-border, #202c33);
-  border-radius: 3px;
-  overflow: hidden;
-  position: relative;
+.vh-splash-name {
+  font-size: 21px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.4px;
+  margin-top: 4px;
+
+  :host-context([data-theme="light"]) &,
+  .wa-theme-light & {
+    color: #0f172a;
+  }
 }
 
-.wa-splash-bar {
+.vh-splash-sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: #94a3b8;
+  margin-top: -12px;
+  letter-spacing: 0.2px;
+
+  :host-context([data-theme="light"]) &,
+  .wa-theme-light & {
+    color: #64748b;
+  }
+}
+
+.vh-splash-track {
+  width: 200px;
+  height: 4px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+  margin-top: 8px;
+
+  :host-context([data-theme="light"]) &,
+  .wa-theme-light & {
+    background-color: rgba(0, 0, 0, 0.06);
+  }
+}
+
+.vh-splash-bar {
   position: absolute;
   top: 0;
   left: 0;
   height: 100%;
-  width: 35%;
-  background-color: var(--wa-teal, #00a884);
-  border-radius: 3px;
-  animation: waSplashSweep 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  width: 40%;
+  background: linear-gradient(90deg, #7852e2 0%, #a78bfa 100%);
+  border-radius: 999px;
+  animation: vhSplashSweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-.wa-splash-name {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--wa-text-primary, #e9edef);
-  letter-spacing: 0.2px;
-  margin-top: -10px;
-}
-
-.wa-splash-footer {
+.vh-splash-footer {
   position: absolute;
-  bottom: 32px;
+  bottom: 34px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-size: 12px;
-  color: var(--wa-text-secondary, #8696a0);
-  letter-spacing: 0.2px;
+  font-weight: 500;
+  color: #64748b;
+  letter-spacing: 0.3px;
+
+  :host-context([data-theme="light"]) &,
+  .wa-theme-light & {
+    color: #94a3b8;
+  }
 
   svg {
-    width: 13px;
-    height: 13px;
-    color: var(--wa-text-secondary, #8696a0);
+    width: 14px;
+    height: 14px;
+    color: #7852e2;
   }
 }
 
-@keyframes waSplashSweep {
-  0% {
-    left: -35%;
-    width: 35%;
+@keyframes vhSplashPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 12px 36px rgba(104, 66, 194, 0.42);
   }
   50% {
-    width: 55%;
+    transform: scale(1.05);
+    box-shadow: 0 16px 44px rgba(120, 82, 226, 0.58);
+  }
+}
+
+@keyframes vhSplashSweep {
+  0% {
+    left: -40%;
+    width: 40%;
+  }
+  50% {
+    width: 65%;
   }
   100% {
     left: 100%;
-    width: 35%;
+    width: 40%;
   }
 }

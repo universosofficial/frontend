@@ -2,7 +2,7 @@
   <!-- Top Navigation Header -->
   <header class="profile-top-header">
     <div class="header-left">
-      <a routerLink="/dashboard/characters" class="btn-back" title="Back to Sanctuary">
+      <a routerLink="/dashboard/characters" class="btn-back" title="Back to Virtual Human">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
         </svg>
@@ -12,9 +12,6 @@
     </div>
 
     <div class="header-right">
-      <span class="vasos-top-badge" title="Virtual Human Native Token • Unlimited Beta Access">
-        <span class="glyph">◈</span> Unlimited Vasos
-      </span>
       <button type="button" (click)="logout()" class="btn-header-logout" title="Sign out securely">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -129,8 +126,8 @@
       [class.active]="activeTab() === 'wallet'" 
       (click)="setTab('wallet')"
     >
-      <span class="tab-icon">◈</span>
-      <span>Vasos Wallet</span>
+      <span class="tab-icon">⚡</span>
+      <span>Plan &amp; Usage</span>
     </button>
     <button 
       type="button" 
@@ -193,7 +190,6 @@
               class="form-input"
               maxlength="80"
             />
-            <span class="form-hint">How other users and your companions address you.</span>
           </div>
 
           <!-- Location -->
@@ -207,7 +203,6 @@
               class="form-input"
               maxlength="80"
             />
-            <span class="form-hint">Helps your companions tailor regional context.</span>
           </div>
 
           <!-- Phone Number -->
@@ -221,7 +216,6 @@
               class="form-input"
               maxlength="30"
             />
-            <span class="form-hint">Used for optional security notifications.</span>
           </div>
 
           <!-- Bio / Status -->
@@ -292,13 +286,13 @@
           </svg>
         </div>
         <div class="status-content">
-          <h4>Account Protection Active</h4>
+          <h4>Account Protected</h4>
           <p>
-            Your email address (<strong>{{ authService.currentUser()?.email }}</strong>) is verified via Resend OTP. 
+            Your email address (<strong>{{ authService.currentUser()?.email }}</strong>) is verified. 
             All account recovery and security alerts are routed here.
           </p>
         </div>
-        <span class="shield-tag">Protected</span>
+        <span class="shield-tag">Active</span>
       </div>
 
       <!-- Password Change Card -->
@@ -408,89 +402,37 @@
   }
 
   <!-- ========================================================
-       TAB 3: VASOS TOKEN WALLET & USAGE
+       TAB 3: PLAN & USAGE
        ======================================================== -->
   @if (activeTab() === 'wallet') {
     <section class="tab-pane">
       <div class="wallet-overview-grid">
-        <!-- Vasos Balance Card -->
+        <!-- Balance Card -->
         <div class="wallet-balance-card">
           <div class="wallet-balance-top">
-            <div class="token-code-chip">
-              <span class="token-glyph">◈</span>
-              <span>VASO</span>
-            </div>
-            <span class="wallet-tier-pill">Unlimited Beta Pass Active</span>
+            <span class="wallet-tier-pill">100% Free Lifetime Access</span>
           </div>
 
           <div class="wallet-balance-center">
-            <span class="balance-big-num">◈ Unlimited</span>
-            <span class="balance-token-name">Vasos Tokens</span>
+            <span class="balance-big-num">Unlimited</span>
+            <span class="balance-token-name">Completely Free • Zero Fees</span>
           </div>
 
           <p class="wallet-card-note">
-            During Virtual Human Beta, all accounts are granted unlimited Vasos tokens so you can test all features freely.
+            Virtual Human is 100% free and open for everyone. Enjoy unlimited AI companions, custom knowledge bases, digital twins, and direct conversations with no subscriptions, fees, or hidden costs.
           </p>
         </div>
 
-        <!-- Daily Token Limit Card -->
+        <!-- Daily Capacity Card -->
         <div class="wallet-stat-card">
           <div class="stat-icon-wrap">
             ⚡
           </div>
           <div class="stat-body">
-            <span class="stat-label">Daily Compute Token Limit</span>
-            <span class="stat-value">{{ (authService.currentUser()?.daily_token_limit || 50000) | number }}</span>
-            <span class="stat-desc">Refreshes every 24 hours at midnight UTC</span>
+            <span class="stat-label">Access Status</span>
+            <span class="stat-value">Free &amp; Unlimited</span>
+            <span class="stat-desc">Full access to all companion creation &amp; conversation features</span>
           </div>
-        </div>
-      </div>
-
-      <!-- Token Utility Feature Guide -->
-      <div class="form-card utility-guide-card">
-        <div class="card-header">
-          <h3>Vasos Token Utility in Virtual Human</h3>
-          <p>How the Vasos economy powers your interactions throughout the platform.</p>
-        </div>
-
-        <div class="utility-grid">
-          <div class="utility-item">
-            <div class="utility-icon">👤</div>
-            <div class="utility-text">
-              <strong>Direct Human Consultations</strong>
-              <p>Authorize Vasos (e.g. 25 ◈ Vasos) to escalate from an AI Mind to 1-on-1 human guidance.</p>
-            </div>
-          </div>
-
-          <div class="utility-item">
-            <div class="utility-icon">🎙️</div>
-            <div class="utility-text">
-              <strong>Custom Voice Cloning &amp; Calls</strong>
-              <p>Generate high-fidelity F5-TTS acoustic voices and initiate live voice consultations.</p>
-            </div>
-          </div>
-
-          <div class="utility-item">
-            <div class="utility-icon">🧠</div>
-            <div class="utility-text">
-              <strong>Continuous Neural Memory</strong>
-              <p>Powers automatic episodic memory consolidation across every conversation.</p>
-            </div>
-          </div>
-
-          <div class="utility-item">
-            <div class="utility-icon">🏛️</div>
-            <div class="utility-text">
-              <strong>Thought Commons &amp; Council Debates</strong>
-              <p>Participate in boardroom councils and compare perspectives across public minds.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-actions">
-          <a routerLink="/dashboard/explore" class="btn-primary">
-            <span>Explore Public Minds with Vasos →</span>
-          </a>
         </div>
       </div>
     </section>
@@ -537,7 +479,7 @@
               <p class="mind-headline">{{ myMind()?.headline || 'No headline set yet.' }}</p>
 
               <div class="mind-meta-pills">
-                <span class="meta-pill">Consultation Fee: <strong>{{ myMind()?.direct_chat_price || 25 }} ◈ Vasos</strong></span>
+                <span class="meta-pill">Consultations: <strong>Free (Beta)</strong></span>
                 <span class="meta-pill">Sources: <strong>{{ myMind()?.sources?.length || 0 }} docs</strong></span>
                 <span class="meta-pill">Trained Q&amp;A: <strong>{{ myMind()?.audience_questions?.length || 0 }}</strong></span>
               </div>
@@ -570,7 +512,7 @@
       <div class="form-card">
         <div class="card-header">
           <h3>Private AI Companions</h3>
-          <p>Your sanctuary companions (mentors, study partners, friends, thinkers).</p>
+          <p>Your Virtual Human companions (mentors, study partners, friends, thinkers).</p>
         </div>
 
         <div class="companions-summary-row">

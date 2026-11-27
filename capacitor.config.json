@@ -1,0 +1,9 @@
+{
+  "appId": "com.univasos.app",
+  "appName": "Univasos",
+  "webDir": "dist/ai-companion-frontend/browser",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  }
+}

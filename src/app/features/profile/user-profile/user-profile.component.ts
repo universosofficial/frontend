@@ -68,12 +68,12 @@ export class UserProfileComponent implements OnInit {
 
   // Curated Avatar Presets
   readonly avatarPresets: AvatarPreset[] = [
-    { name: 'Alex', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Alex&backgroundColor=b6e3f4' },
-    { name: 'Jordan', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Jordan&backgroundColor=ffd5dc' },
-    { name: 'Taylor', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Taylor&backgroundColor=c0aede' },
-    { name: 'Morgan', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Morgan&backgroundColor=d1d4f9' },
-    { name: 'Casey', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Casey&backgroundColor=ffdfbf' },
-    { name: 'Riley', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Riley&backgroundColor=c5f2c7' },
+    { name: 'Alex', url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Jordan', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Taylor', url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Morgan', url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Casey', url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Riley', url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
   ];
 
   // Computed User Presentation

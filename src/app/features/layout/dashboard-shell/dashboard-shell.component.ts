@@ -34,6 +34,7 @@ export class DashboardShellComponent implements OnInit {
   isFormRoute = signal<boolean>(false);
   isSettingsOpen = signal<boolean>(false);
   activeMobileTab = signal<('chats' | 'personas')>('chats');
+  currentNavTab = signal<'chats' | 'explore' | 'my-mind' | 'settings'>('chats');
   readChatKeys = signal<Set<string>>(new Set());
 
   // Filtered characters list for WhatsApp sidebar with live last message sorting
@@ -93,6 +94,7 @@ export class DashboardShellComponent implements OnInit {
     let clean = content
       .replace(/\[Shared Image:\s*[^\]]+\]\n?/g, '📷 Photo ')
       .replace(/📄\s*\[Attached Note "[^"]+"\]:\n"[^"]*"\n\n?/g, '📄 Document ')
+      .replace(/\[\[BURST\]\]/g, ' ')
       .replace(/[\r\n]+/g, ' ')
       .trim();
 
@@ -195,7 +197,10 @@ export class DashboardShellComponent implements OnInit {
   private syncActiveRoute(url: string): void {
     const chatMatch = url.match(/\/dashboard\/chat\/([^\/?#]+)/);
     const mindMatch = url.match(/\/dashboard\/minds\/([^\/?#]+)/) || url.match(/\/dashboard\/consult\/([^\/?#]+)/);
-    const formMatch = url.includes('/dashboard/characters/new') || url.includes('/edit') || url.includes('/dashboard/profile') || url.includes('/dashboard/my-mind');
+    const isNewOrEdit = url.includes('/dashboard/characters/new') || url.includes('/edit');
+    const isExplore = url.includes('/dashboard/explore') || url === '/dashboard/minds';
+    const isMyMind = url.includes('/dashboard/my-mind');
+    const isProfile = url.includes('/dashboard/profile');
 
     if (chatMatch && chatMatch[1]) {
       const id = parseInt(chatMatch[1], 10);
@@ -211,17 +216,43 @@ export class DashboardShellComponent implements OnInit {
       this.isChatRoute.set(true);
       this.isFormRoute.set(false);
       this.markChatKeyRead(`mind_${handle}`);
-    } else if (formMatch) {
+    } else if (isNewOrEdit) {
       this.activeCharacterId.set(null);
       this.activeMindHandle.set(null);
       this.isChatRoute.set(false);
       this.isFormRoute.set(true);
+      this.currentNavTab.set('chats');
+    } else if (isExplore) {
+      this.activeCharacterId.set(null);
+      this.activeMindHandle.set(null);
+      this.isChatRoute.set(false);
+      this.isFormRoute.set(false);
+      this.currentNavTab.set('explore');
+    } else if (isMyMind) {
+      this.activeCharacterId.set(null);
+      this.activeMindHandle.set(null);
+      this.isChatRoute.set(false);
+      this.isFormRoute.set(false);
+      this.currentNavTab.set('my-mind');
+    } else if (isProfile) {
+      this.activeCharacterId.set(null);
+      this.activeMindHandle.set(null);
+      this.isChatRoute.set(false);
+      this.isFormRoute.set(false);
+      this.currentNavTab.set('settings');
     } else {
       this.activeCharacterId.set(null);
       this.activeMindHandle.set(null);
       this.isChatRoute.set(false);
       this.isFormRoute.set(false);
+      this.currentNavTab.set('chats');
     }
+  }
+
+  onNavigateChats(): void {
+    this.isSettingsOpen.set(false);
+    this.currentNavTab.set('chats');
+    this.router.navigate(['/dashboard/characters']);
   }
 
   onSelectCharacter(char: Character): void {

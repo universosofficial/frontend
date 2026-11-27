@@ -95,7 +95,7 @@
       font-weight: 700;
 
       .glyph {
-        color: #f97316;
+        color: #675dff;
         font-size: 13px;
       }
     }
@@ -145,7 +145,7 @@
 
   .hero-banner-bg {
     height: 90px;
-    background: linear-gradient(135deg, #f97316 0%, #ea580c 45%, #059669 100%);
+    background: linear-gradient(135deg, #675dff 0%, #5548e8 45%, #059669 100%);
     opacity: 0.9;
   }
 
@@ -172,7 +172,7 @@
       width: 96px;
       height: 96px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      background: linear-gradient(135deg, #675dff 0%, #5548e8 100%);
       border: 4px solid var(--wa-bg-panel);
       display: flex;
       align-items: center;
@@ -311,8 +311,8 @@
 
         &.badge-tier {
           color: var(--wa-teal);
-          border-color: rgba(249, 115, 22, 0.3);
-          background: rgba(249, 115, 22, 0.08);
+          border-color: rgba(103, 93, 255, 0.3);
+          background: rgba(103, 93, 255, 0.08);
         }
       }
     }
@@ -324,7 +324,9 @@
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding-bottom: 4px;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
   margin-bottom: 20px;
   scrollbar-width: none;
 
@@ -358,9 +360,9 @@
 
     &.active {
       border-color: var(--wa-teal);
-      background: rgba(249, 115, 22, 0.1);
+      background: rgba(103, 93, 255, 0.1);
       color: var(--wa-teal);
-      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.18);
+      box-shadow: 0 2px 10px rgba(103, 93, 255, 0.18);
     }
   }
 }
@@ -565,7 +567,7 @@
 
       &.selected {
         border-color: var(--wa-teal);
-        background: rgba(249, 115, 22, 0.1);
+        background: rgba(103, 93, 255, 0.1);
 
         .preset-name {
           color: var(--wa-teal);
@@ -590,19 +592,19 @@
     gap: 8px;
     padding: 10px 22px;
     border-radius: var(--wa-radius-full);
-    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    background: linear-gradient(135deg, #675dff 0%, #5548e8 100%);
     color: #ffffff;
     font-size: 13.5px;
     font-weight: 700;
     border: none;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+    box-shadow: 0 4px 14px rgba(103, 93, 255, 0.35);
     text-decoration: none;
     transition: all 0.18s ease;
 
     &:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.45);
+      box-shadow: 0 6px 18px rgba(103, 93, 255, 0.45);
     }
 
     &:disabled {
@@ -728,8 +730,8 @@
   .wallet-balance-card {
     padding: 20px 22px;
     border-radius: 16px;
-    background: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
-    border: 1.5px solid rgba(249, 115, 22, 0.3);
+    background: linear-gradient(135deg, rgba(103, 93, 255, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+    border: 1.5px solid rgba(103, 93, 255, 0.3);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -744,7 +746,7 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        background: linear-gradient(135deg, #675dff 0%, #5548e8 100%);
         color: #ffffff;
         font-size: 11.5px;
         font-weight: 800;
@@ -806,7 +808,7 @@
       width: 48px;
       height: 48px;
       border-radius: 14px;
-      background: rgba(249, 115, 22, 0.12);
+      background: rgba(103, 93, 255, 0.12);
       font-size: 22px;
       display: flex;
       align-items: center;
@@ -902,7 +904,7 @@
     height: 64px;
     border-radius: 16px;
     overflow: hidden;
-    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    background: linear-gradient(135deg, #675dff 0%, #5548e8 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1083,24 +1085,24 @@
       border: 1px solid rgba(0, 0, 0, 0.1);
 
       &.dark-preview {
-        background: #111b21;
+        background: #090d16;
         .preview-sidebar {
           width: 30%;
-          background: #202c33;
-          border-right: 1px solid #2a3942;
+          background: #0e131f;
+          border-right: 1px solid rgba(255, 255, 255, 0.08);
         }
         .preview-main {
           flex: 1;
-          background: #111b21;
+          background: #090d16;
         }
       }
 
       &.light-preview {
-        background: #efeae2;
+        background: #faf8f5;
         .preview-sidebar {
           width: 30%;
           background: #ffffff;
-          border-right: 1px solid #e9edef;
+          border-right: 1px solid rgba(0, 0, 0, 0.08);
         }
         .preview-main {
           flex: 1;
@@ -1140,7 +1142,7 @@
 
     &.active {
       border-color: var(--wa-teal);
-      background: rgba(249, 115, 22, 0.06);
+      background: rgba(103, 93, 255, 0.06);
     }
   }
 }

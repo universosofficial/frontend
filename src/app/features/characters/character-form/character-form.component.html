@@ -1,14 +1,16 @@
 <div class="wa-form-wrapper">
-  <!-- Studio Header -->
+  <!-- Clean, Responsive Studio Header -->
   <header class="wa-form-header">
-    <a routerLink="/dashboard/characters" class="wa-btn-back" title="Back to Companions">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-      </svg>
-    </a>
-    <div class="wa-form-title-wrap">
-      <h1 class="wa-form-title">{{ isEditMode ? 'Edit Companion' : 'Create AI Companion' }}</h1>
-      <span class="wa-form-subtitle">Create a personal AI companion with a unique voice and personality</span>
+    <div class="wa-header-row">
+      <a routerLink="/dashboard/characters" class="wa-btn-back" title="Back to Companions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </a>
+      <div class="wa-form-title-wrap">
+        <h1 class="wa-form-title">{{ isEditMode ? 'Edit Companion' : 'Create AI Companion' }}</h1>
+        <span class="wa-form-subtitle">Choose a ready archetype or customize in seconds</span>
+      </div>
     </div>
   </header>
 
@@ -30,45 +32,62 @@
         </div>
       }
 
-      <!-- AI PERSONA ARCHITECT & ARCHETYPE TEMPLATES -->
-      <section class="wa-architect-panel">
-        <div class="wa-architect-header">
-          <div class="wa-architect-title-group">
-            <span class="wa-eyebrow-pill">
+      <!-- ========================================================
+           CARD 1: INSTANT ARCHETYPES (1-Tap Fast Track)
+           ======================================================== -->
+      <section class="wa-fast-track-card">
+        <div class="card-header-row">
+          <div class="badge-title-group">
+            <span class="wa-pill-badge">
               <svg viewBox="0 0 20 20" fill="currentColor">
                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
               </svg>
-              Instant Setup
+              Quick Start
             </span>
-            <h2 class="wa-architect-heading">Describe your companion in a few words</h2>
+            <h2 class="card-heading">Select a Ready Companion Archetype</h2>
           </div>
-          <span class="wa-architect-hint">Or choose a starter template below</span>
+          <span class="card-hint">Pre-fills everything with one tap</span>
         </div>
 
-        <div class="wa-architect-bar">
+        <!-- Horizontal Swipeable Archetype Carousel -->
+        <div class="wa-archetype-carousel" role="list">
+          @for (bp of starterBlueprints; track bp.label) {
+            <button
+              type="button"
+              class="wa-archetype-card"
+              [class.active]="selectedBlueprintLabel() === bp.label"
+              (click)="applyStarterBlueprint(bp)"
+              title="Load {{ bp.name }} ({{ bp.label }})"
+            >
+              <div class="arch-card-top">
+                <img [src]="bp.avatarUrl" [alt]="bp.name" class="arch-card-avatar" />
+                @if (selectedBlueprintLabel() === bp.label) {
+                  <span class="arch-check-pill">✓</span>
+                }
+              </div>
+              <span class="arch-card-name">{{ bp.name }}</span>
+              <span class="arch-card-role">{{ bp.label }}</span>
+            </button>
+          }
+        </div>
+
+        <!-- 1-Sentence AI Generator Bar -->
+        <div class="wa-magic-divider">
+          <span>or describe what you want in one line</span>
+        </div>
+
+        <div class="wa-magic-bar">
           <input
             type="text"
             [(ngModel)]="magicPromptInput"
             [ngModelOptions]="{ standalone: true }"
             (keyup.enter)="onGenerateMagicPersona()"
-            placeholder="e.g. 'A calm late-night friend when I overthink' or 'A sharp advisor who helps test my business ideas'..."
-            class="wa-architect-input"
+            placeholder="e.g. 'A calm philosopher who listens' or 'A sharp debate coach'..."
+            class="wa-magic-input"
           />
           <button
             type="button"
-            class="wa-architect-mic"
-            [class.recording]="isDictatingMagic()"
-            (click)="toggleMagicVoiceDictation()"
-            title="Dictate description by voice"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="wa-architect-submit"
+            class="wa-magic-btn"
             [disabled]="!magicPromptInput.trim() || isGeneratingMagic()"
             (click)="onGenerateMagicPersona()"
           >
@@ -76,160 +95,181 @@
               <span class="wa-spinner-sm"></span>
               <span>Creating...</span>
             } @else {
-              <span>Generate Details</span>
+              <span>Generate</span>
             }
           </button>
         </div>
-
-        <div class="wa-archetype-strip">
-          @for (bp of starterBlueprints; track bp.label) {
-            <button
-              type="button"
-              class="wa-archetype-chip"
-              (click)="applyStarterBlueprint(bp)"
-              title="Load {{ bp.label }} template"
-            >
-              <img [src]="bp.avatarUrl" [alt]="bp.name" class="arch-avatar" />
-              <span class="arch-label">{{ bp.label }}</span>
-            </button>
-          }
-        </div>
       </section>
 
-      <!-- MAIN CONFIGURATION FORM -->
-      <form [formGroup]="characterForm" (ngSubmit)="onSubmit()" class="wa-form" novalidate>
-        <div class="wa-form-card">
-          <!-- SECTION 1: IDENTITY & PORTRAIT -->
-          <div class="wa-identity-grid">
-            <!-- Portrait Column -->
-            <div class="wa-portrait-col">
-              <div class="wa-portrait-row">
-                <div class="wa-avatar-big-preview">
-                  @if (characterForm.get('avatarUrl')?.value) {
-                    <img [src]="characterForm.get('avatarUrl')?.value" alt="Preview" class="wa-avatar-img-big" />
-                  } @else {
-                    <div class="wa-avatar-initial-big">
-                      @if (characterForm.get('name')?.value) {
-                        {{ characterForm.get('name')?.value?.charAt(0)?.toUpperCase() }}
-                      } @else {
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                      }
-                    </div>
-                  }
-                </div>
+      <!-- ========================================================
+           MAIN FORM: CORE ESSENTIALS
+           ======================================================== -->
+      <form [formGroup]="characterForm" (ngSubmit)="onSubmit()" class="wa-main-form" novalidate>
+        
+        <div class="wa-core-card">
+          <div class="card-title-row">
+            <h2 class="card-heading-section">Companion Details</h2>
+            <span class="card-heading-sub">Essential traits to bring your companion to life</span>
+          </div>
 
-                <div class="wa-portrait-controls">
-                  <span class="wa-section-label">Portrait</span>
-                  <div class="wa-portrait-btn-group">
-                    <label class="wa-btn-outline" [class.loading]="isUploadingAvatar()">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          <!-- 1. Avatar & Portrait Selector -->
+          <div class="wa-portrait-section">
+            <div class="wa-portrait-main">
+              <div class="wa-avatar-display">
+                @if (characterForm.get('avatarUrl')?.value) {
+                  <img [src]="characterForm.get('avatarUrl')?.value" alt="Preview" class="wa-avatar-img" />
+                } @else {
+                  <div class="wa-avatar-fallback">
+                    @if (characterForm.get('name')?.value) {
+                      {{ characterForm.get('name')?.value?.charAt(0)?.toUpperCase() }}
+                    } @else {
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                       </svg>
-                      <span>{{ isUploadingAvatar() ? 'Uploading...' : 'Upload' }}</span>
-                      <input type="file" (change)="onAvatarFileSelected($event)" accept="image/*" hidden [disabled]="isUploadingAvatar()" />
-                    </label>
-                    <button
-                      type="button"
-                      class="wa-btn-outline"
-                      (click)="generateExpressiveAvatar()"
-                      title="Generate portrait from name"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                      </svg>
-                      <span>Randomize</span>
-                    </button>
+                    }
                   </div>
-                </div>
+                }
+                <!-- Figma Edit Badge (Node 201:8387) -->
+                <label class="wa-avatar-badge" title="Upload new portrait" [class.loading]="isUploadingAvatar()">
+                  <svg viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                  </svg>
+                  <input type="file" (change)="onAvatarFileSelected($event)" accept="image/*" hidden [disabled]="isUploadingAvatar()" />
+                </label>
               </div>
 
-              <!-- Quick Curated Portraits -->
-              <div class="wa-curated-avatars-strip">
-                <span class="wa-strip-label">Presets</span>
-                <div class="wa-swatch-list">
-                  @for (av of curatedAvatars; track av.name) {
-                    <button
-                      type="button"
-                      class="wa-avatar-swatch"
-                      [class.active]="characterForm.get('avatarUrl')?.value === av.url"
-                      (click)="selectCuratedAvatar(av.url)"
-                      [title]="av.name"
-                    >
-                      <img [src]="av.url" [alt]="av.name" />
-                    </button>
-                  }
+              <div class="wa-portrait-actions">
+                <span class="wa-input-label">Portrait Image</span>
+                <div class="wa-portrait-btns">
+                  <label class="wa-action-btn" [class.loading]="isUploadingAvatar()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>{{ isUploadingAvatar() ? 'Uploading...' : 'Upload' }}</span>
+                    <input type="file" (change)="onAvatarFileSelected($event)" accept="image/*" hidden [disabled]="isUploadingAvatar()" />
+                  </label>
+                  <button
+                    type="button"
+                    class="wa-action-btn"
+                    (click)="generateExpressiveAvatar()"
+                    title="Randomize portrait"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>Randomize</span>
+                  </button>
                 </div>
               </div>
+            </div>
 
-              @if (avatarUploadError()) {
-                <span class="wa-field-error">{{ avatarUploadError() }}</span>
+            <!-- Curated Avatar Row (Smooth horizontal swipe) -->
+            <div class="wa-gallery-scroll-wrap">
+              <span class="gallery-label">Popular Avatars:</span>
+              <div class="wa-gallery-row">
+                @for (av of curatedAvatars; track av.name) {
+                  <button
+                    type="button"
+                    class="wa-gallery-swatch"
+                    [class.active]="characterForm.get('avatarUrl')?.value === av.url"
+                    (click)="selectCuratedAvatar(av.url)"
+                    [title]="av.name"
+                  >
+                    <img [src]="av.url" [alt]="av.name" />
+                  </button>
+                }
+              </div>
+            </div>
+
+            @if (avatarUploadError()) {
+              <span class="wa-field-error">{{ avatarUploadError() }}</span>
+            }
+          </div>
+
+          <hr class="card-inner-divider" />
+
+          <!-- 2. Name & Role -->
+          <div class="wa-grid-2">
+            <div class="wa-form-field-group">
+              <label for="name" class="wa-input-label">Companion Name <span class="req">*</span></label>
+              <div class="wa-input-box" [class.is-invalid]="characterForm.get('name')?.invalid && characterForm.get('name')?.touched">
+                <input 
+                  id="name"
+                  type="text" 
+                  formControlName="name"
+                  placeholder="e.g. Nova, Marcus, Maya" 
+                  class="wa-field"
+                />
+              </div>
+              @if (characterForm.get('name')?.invalid && characterForm.get('name')?.touched) {
+                <span class="wa-field-error">Companion name is required.</span>
               }
             </div>
 
-            <!-- Name & Role Column -->
-            <div class="wa-identity-fields-col">
-              <div class="wa-grid-2">
-                <div class="wa-form-field-group">
-                  <label for="name" class="wa-input-label">Companion Name <span class="req">*</span></label>
-                  <div class="wa-input-box" [class.is-invalid]="characterForm.get('name')?.invalid && characterForm.get('name')?.touched">
-                    <input 
-                      id="name"
-                      type="text" 
-                      formControlName="name"
-                      placeholder="e.g. Nova, Marcus, Atlas" 
-                      class="wa-field"
-                    />
-                  </div>
-                  @if (characterForm.get('name')?.invalid && characterForm.get('name')?.touched) {
-                    <span class="wa-field-error">Companion name is required.</span>
+            <div class="wa-form-field-group">
+              <label for="relationship_type" class="wa-input-label">Archetype / Role <span class="req">*</span></label>
+              <div class="wa-input-box">
+                <select id="relationship_type" formControlName="relationship_type" class="wa-field">
+                  @for (opt of relationshipOptions; track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
                   }
-                </div>
-
-                <div class="wa-form-field-group">
-                  <label for="relationship_type" class="wa-input-label">Relationship Role <span class="req">*</span></label>
-                  <div class="wa-input-box">
-                    <select id="relationship_type" formControlName="relationship_type" class="wa-field">
-                      @for (opt of relationshipOptions; track opt.value) {
-                        <option [value]="opt.value">{{ opt.label }}</option>
-                      }
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div class="wa-form-field-group">
-                <label for="avatarUrl" class="wa-input-label">Custom Portrait URL <span class="opt-tag">(Optional)</span></label>
-                <div class="wa-input-box">
-                  <input 
-                    id="avatarUrl"
-                    type="url" 
-                    formControlName="avatarUrl"
-                    placeholder="https://..." 
-                    class="wa-field"
-                  />
-                </div>
+                </select>
               </div>
             </div>
           </div>
 
-          <hr class="wa-section-divider" />
-
-          <!-- SECTION 2: PERSONALITY & TEMPERAMENT -->
+          <!-- 3. Voice Selection (Curated Presets with instant 1-tap preview) -->
           <div class="wa-form-field-group">
             <div class="wa-label-row">
-              <div>
-                <label for="personality" class="wa-input-label">Personality &amp; Conversational Style</label>
-                <p class="wa-field-sub">How they listen, challenge, or support you in daily conversations</p>
-              </div>
+              <label class="wa-input-label">Voice &amp; Speaking Style</label>
+              <span class="wa-label-hint">Tap ▶ to sample audio</span>
+            </div>
+
+            <div class="wa-voice-presets-grid">
+              @for (p of presets(); track p.id) {
+                <div
+                  class="wa-voice-pill-card"
+                  [class.selected]="selectedPresetId() === p.id && characterForm.get('voice_provider')?.value === 'preset'"
+                  (click)="selectPreset(p)"
+                >
+                  <button
+                    type="button"
+                    (click)="previewPreset(p, $event)"
+                    class="voice-play-trigger"
+                    [class.playing]="isPreviewPlayingVoiceId() === p.id"
+                    title="Play {{ p.name }} voice"
+                  >
+                    @if (isPreviewPlayingVoiceId() === p.id) {
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="5" width="4" height="14" rx="1" />
+                        <rect x="14" y="5" width="4" height="14" rx="1" />
+                      </svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    }
+                  </button>
+                  <div class="voice-pill-info">
+                    <span class="v-name">{{ p.name }}</span>
+                    <span class="v-sub">{{ p.gender }} • {{ p.accent }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- 4. Personality & Style -->
+          <div class="wa-form-field-group">
+            <div class="wa-label-row">
+              <label for="personality" class="wa-input-label">Personality &amp; Cognitive Style</label>
               <div class="wa-chips-row">
                 @for (chip of personalityChips; track chip.label) {
                   <button
                     type="button"
                     class="wa-chip-btn"
                     (click)="applyPersonalityPreset(chip)"
-                    title="Append {{ chip.label }} traits"
+                    title="Add {{ chip.label }}"
                   >
                     + {{ chip.label }}
                   </button>
@@ -242,663 +282,170 @@
                 id="personality"
                 rows="3" 
                 formControlName="personality"
-                placeholder="Describe their demeanor, perspective, and how they engage with you..." 
+                placeholder="Describe how they listen, analyze, empathize, and respond..." 
                 class="wa-field wa-textarea-field"
               ></textarea>
             </div>
           </div>
+        </div>
 
-          <!-- SECTION 3: OPENING GREETING -->
-          <div class="wa-form-field-group">
-            <div class="wa-label-row">
-              <div>
-                <label for="greeting" class="wa-input-label">Opening Message</label>
-                <p class="wa-field-sub">The first message sent when starting a new thread</p>
-              </div>
-              <button
-                type="button"
-                class="wa-btn-subtle-action"
-                (click)="autoGenerateGreeting()"
-              >
-                <svg viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
-                </svg>
-                <span>Draft from Role</span>
-              </button>
+        <!-- ========================================================
+             COLLAPSIBLE ADVANCED OPTIONS (Power users, default hidden)
+             ======================================================== -->
+        <div class="wa-advanced-wrapper">
+          <button
+            type="button"
+            class="wa-advanced-toggle-btn"
+            (click)="showAdvancedOptions.set(!showAdvancedOptions())"
+          >
+            <div class="toggle-left">
+              <span class="toggle-icon">{{ showAdvancedOptions() ? '▼' : '▶' }}</span>
+              <span class="toggle-title">Advanced Options</span>
             </div>
-            <div class="wa-input-box textarea-box">
-              <textarea 
-                id="greeting"
-                rows="2" 
-                formControlName="greeting"
-                placeholder="Write their opening greeting or click 'Draft from Role'..." 
-                class="wa-field wa-textarea-field"
-              ></textarea>
-            </div>
-          </div>
+            <span class="toggle-status">{{ showAdvancedOptions() ? 'Hide Options' : 'Customize' }}</span>
+          </button>
 
-          <hr class="wa-section-divider" />
-
-          <!-- SECTION 4: VOCAL CADENCE & SPECIALIZATION -->
-          <div class="wa-form-field-group">
-            <div class="wa-label-row">
-              <div>
-                <label class="wa-input-label">Companion Voice</label>
-                <p class="wa-field-sub">Choose a preset voice or upload a voice clip to clone a custom voice</p>
-              </div>
-
-              <!-- Segmented Switch: Presets vs Custom Voice -->
-              <div class="wa-voice-mode-tabs" role="tablist">
-                <button
-                  type="button"
-                  class="wa-voice-tab-btn"
-                  [class.active]="activeVoiceTab() === 'preset'"
-                  (click)="setVoiceTab('preset')"
-                  role="tab"
-                  [attr.aria-selected]="activeVoiceTab() === 'preset'"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-                  </svg>
-                  <span>Preset Voices ({{ presets().length }})</span>
-                </button>
-                <button
-                  type="button"
-                  class="wa-voice-tab-btn custom-tab"
-                  [class.active]="activeVoiceTab() === 'cloned'"
-                  (click)="setVoiceTab('cloned')"
-                  role="tab"
-                  [attr.aria-selected]="activeVoiceTab() === 'cloned'"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                  <span>Custom Cloned Voice</span>
-                  @if (characterForm.get('voice_provider')?.value === 'cloned') {
-                    <span class="active-dot" title="Active Custom Voice"></span>
-                  }
-                </button>
-              </div>
-            </div>
-
-            <!-- TAB 1: CURATED PRESETS -->
-            @if (activeVoiceTab() === 'preset') {
-              <div class="wa-presets-compact-grid">
-                @for (p of presets(); track p.id) {
-                  <div
-                    class="wa-preset-compact-card"
-                    [class.selected]="selectedPresetId() === p.id && characterForm.get('voice_provider')?.value === 'preset'"
-                    (click)="selectPreset(p)"
+          @if (showAdvancedOptions()) {
+            <div class="wa-advanced-panel">
+              <!-- Opening Greeting -->
+              <div class="wa-form-field-group">
+                <div class="wa-label-row">
+                  <label for="greeting" class="wa-input-label">First Message (Opening Greeting)</label>
+                  <button
+                    type="button"
+                    class="wa-btn-subtle-action"
+                    (click)="autoGenerateGreeting()"
                   >
-                    <div class="preset-top">
-                      <span class="p-name">{{ p.name }}</span>
-                      <button
-                        type="button"
-                        (click)="previewPreset(p, $event)"
-                        class="p-play-btn"
-                        [class.playing]="isPreviewPlayingVoiceId() === p.id"
-                        title="Sample Voice"
-                      >
-                        @if (isPreviewPlayingVoiceId() === p.id) {
-                          <svg viewBox="0 0 24 24" fill="currentColor">
-                            <rect x="6" y="5" width="4" height="14" rx="1" />
-                            <rect x="14" y="5" width="4" height="14" rx="1" />
-                          </svg>
-                        } @else {
-                          <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M8 5v14l11-7z" />
-                          </svg>
-                        }
-                      </button>
-                    </div>
-                    <span class="p-meta">{{ p.accent }} • {{ p.gender }}</span>
-                  </div>
-                }
-
-                <!-- Quick Action Card to Clone Custom Voice -->
-                <div
-                  class="wa-preset-compact-card custom-add-card"
-                  (click)="setVoiceTab('cloned')"
-                  title="Upload audio sample or record microphone"
-                >
-                  <div class="preset-top">
-                    <span class="p-name">+ Custom Voice</span>
-                    <span class="p-add-badge">Clone</span>
-                  </div>
-                  <span class="p-meta">Upload file or record</span>
+                    <span>⚡ Draft from Role</span>
+                  </button>
+                </div>
+                <div class="wa-input-box textarea-box">
+                  <textarea 
+                    id="greeting"
+                    rows="2" 
+                    formControlName="greeting"
+                    placeholder="First message sent when starting a new chat..." 
+                    class="wa-field wa-textarea-field"
+                  ></textarea>
                 </div>
               </div>
-            }
 
-            <!-- TAB 2: CUSTOM / CLONED VOICE STUDIO -->
-            @if (activeVoiceTab() === 'cloned') {
-              <div class="wa-custom-voice-studio">
-
-                <!-- Case 1: An existing custom voice is configured and not in replace mode -->
-                @if (characterForm.get('voice_provider')?.value === 'cloned' && characterForm.get('voice_id')?.value && !isReplacingVoice()) {
-                  <div class="wa-active-cloned-card">
-                    <div class="cloned-card-header">
-                      <div class="cloned-badge-group">
-                        <span class="cloned-badge">
-                          <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                          </svg>
-                          Custom Voice Connected
-                        </span>
-                        <span class="cloned-id-label">ID: {{ characterForm.get('voice_id')?.value }}</span>
-                      </div>
-                      <div class="cloned-actions-row">
-                        <button
-                          type="button"
-                          class="wa-btn-subtle-sm"
-                          (click)="isReplacingVoice.set(true)"
-                          title="Upload a new sample or record again"
-                        >
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                          </svg>
-                          <span>Re-clone Voice</span>
-                        </button>
-                        <button
-                          type="button"
-                          class="wa-btn-subtle-sm danger"
-                          (click)="clearCustomVoice()"
-                          title="Discard custom voice and switch to presets"
-                        >
-                          <span>Remove</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div class="cloned-playback-box">
-                      <div class="playback-header-row">
-                        <div class="playback-info">
-                          <span class="playback-title">Active Custom Voice</span>
-                          <span class="playback-sub">
-                            @if (characterForm.get('voice_sample_url')?.value) {
-                              Voice audio sample connected for voice notes and calls
-                            } @else {
-                              Custom voice profile ready
-                            }
-                          </span>
-                        </div>
-
-                        <div class="playback-buttons">
-                          @if (characterForm.get('voice_sample_url')?.value) {
-                            <button
-                              type="button"
-                              class="wa-btn-play-sample"
-                              [class.playing]="isPlayingCustomSample()"
-                              (click)="playCustomVoiceSample()"
-                            >
-                              @if (isPlayingCustomSample()) {
-                                <svg viewBox="0 0 24 24" fill="currentColor">
-                                  <rect x="6" y="5" width="4" height="14" rx="1" />
-                                  <rect x="14" y="5" width="4" height="14" rx="1" />
-                                </svg>
-                                <span>Pause Sample</span>
-                              } @else {
-                                <svg viewBox="0 0 24 24" fill="currentColor">
-                                  <path d="M8 5v14l11-7z" />
-                                </svg>
-                                <span>Play Sample Audio</span>
-                              }
-                            </button>
-                          }
-
-                          <button
-                            type="button"
-                            class="wa-btn-preview-tts"
-                            [class.loading]="isPreviewingCustomTts()"
-                            (click)="previewCustomVoiceTts()"
-                          >
-                            @if (isPreviewingCustomTts()) {
-                              <span class="spinner-sm"></span>
-                              <span>Speaking...</span>
-                            } @else {
-                              <svg viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-                              </svg>
-                              <span>Test Voice</span>
-                            }
-                          </button>
-                        </div>
-                      </div>
-
-                      <!-- Reference Sample Words (Transcript) for Pristine Sentence Synthesis -->
-                      <div class="cloned-transcript-box">
-                        <div class="cloned-transcript-header">
-                          <label class="cloned-transcript-label">Reference Speech Words (Sample Transcript)</label>
-                          <span class="cloned-transcript-pill">Required for clean sentence flow</span>
-                        </div>
-                        <input
-                          type="text"
-                          class="cloned-transcript-input"
-                          [value]="getClonedVoiceRefText()"
-                          (input)="onClonedVoiceRefTextChange($event)"
-                          placeholder="Exact words spoken in your audio sample (e.g. 'Hello, this is my voice...')"
-                        />
-                        <p class="cloned-transcript-hint">
-                          Matches the sample's speech cadence so the cloned voice pronounces new sentences clearly without stuttering or gibberish.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                } @else {
-                  <!-- Case 2: Upload or Record New Custom Voice -->
-                  <div class="wa-clone-input-panel">
-                    <p class="wa-clone-instructions">
-                      Upload or record a 5–30 second audio clip. We'll use it to clone their speaking voice for voice notes and calls.
-                    </p>
-
-                    <!-- Voice Cloning Terms of Service Disclaimer & Mandatory Ownership Consent -->
-                    <div class="wa-voice-consent-card" [class.consented]="voiceConsentChecked()">
-                      <div class="consent-header">
-                        <div class="consent-icon-badge">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                          </svg>
-                        </div>
-                        <div class="consent-info">
-                          <h4 class="consent-heading">Voice Cloning Rights &amp; Ethical Terms of Service</h4>
-                          <p class="consent-text">
-                            By uploading or recording reference audio, you certify and warrant that you own all rights to this voice, have obtained explicit written consent from the individual, or are recording your own voice. Cloning voices for deceptive impersonation, fraud, harassment, defamation, or non-consensual deepfakes is strictly prohibited under our Terms of Service and will result in immediate permanent account termination.
-                          </p>
-                        </div>
-                      </div>
-                      <label class="consent-checkbox-row" for="voice_consent_checkbox">
-                        <input
-                          type="checkbox"
-                          class="consent-input"
-                          id="voice_consent_checkbox"
-                          [checked]="voiceConsentChecked()"
-                          (change)="voiceConsentChecked.set($any($event.target).checked)"
-                        />
-                        <span class="consent-custom-check"></span>
-                        <span class="consent-label-text">
-                          <strong>Mandatory Certification:</strong> I certify that I own this voice or have explicit written consent from the individual to clone and use this reference audio in Univasos.
-                        </span>
-                      </label>
-                    </div>
-
-                    <div class="wa-clone-methods-grid" [class.consent-pending]="!voiceConsentChecked()">
-                      <!-- Method A: File Upload Dropzone -->
-                      <div class="wa-clone-method-card">
-                        <div class="method-header">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                          </svg>
-                          <span class="method-title">Upload Audio File</span>
-                        </div>
-                        <p class="method-sub">Audio file (.mp3, .wav, .m4a, .webm, up to 25MB)</p>
-
-                        <label class="wa-file-dropzone" [class.disabled]="isCloningVoice() || isRecordingVoiceSample() || !voiceConsentChecked()">
-                          <input
-                            type="file"
-                            accept="audio/*,.mp3,.wav,.m4a,.webm,.ogg"
-                            (change)="onVoiceSampleSelected($event)"
-                            [disabled]="isCloningVoice() || isRecordingVoiceSample() || !voiceConsentChecked()"
-                            hidden
-                          />
-                          <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-                          </svg>
-                          <span class="dropzone-text">
-                            @if (!voiceConsentChecked()) {
-                              <span class="consent-warn-inline">Check agreement above to enable upload</span>
-                            } @else if (customVoiceFileName()) {
-                              Selected: <strong>{{ customVoiceFileName() }}</strong>
-                            } @else {
-                              Click to browse or drop audio sample
-                            }
-                          </span>
-                          <span class="dropzone-hint">MP3, WAV, M4A, WEBM • Max 25 MB</span>
-                        </label>
-                      </div>
-
-                      <!-- Method B: Record with Microphone -->
-                      <div class="wa-clone-method-card">
-                        <div class="method-header">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-                          </svg>
-                          <span class="method-title">Record Voice Now</span>
-                        </div>
-                        <p class="method-sub">Speak naturally into your microphone for 5 to 30 seconds</p>
-
-                        <div class="wa-mic-record-box">
-                          @if (!isRecordingVoiceSample()) {
-                            <button
-                              type="button"
-                              class="wa-btn-start-record"
-                              (click)="startRecordingVoiceSample()"
-                              [disabled]="isCloningVoice() || !voiceConsentChecked()"
-                              [title]="!voiceConsentChecked() ? 'Please check agreement above to enable recording' : 'Start microphone recording'"
-                            >
-                              <div class="mic-circle">
-                                <svg viewBox="0 0 24 24" fill="currentColor">
-                                  <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-                                  <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
-                                </svg>
-                              </div>
-                              <div class="record-meta">
-                                <span class="record-title">Start Recording</span>
-                                <span class="record-hint">{{ !voiceConsentChecked() ? 'Check agreement above to enable' : 'Click and speak a sentence' }}</span>
-                              </div>
-                            </button>
-                          } @else {
-                            <div class="wa-recording-active-view">
-                              <div class="recording-pulse-indicator">
-                                <span class="pulse-dot"></span>
-                                <span class="rec-label">Recording: {{ formatRecordingTime(recordingDuration()) }} / 0:30</span>
-                              </div>
-
-                              <div class="waveform-anim">
-                                <span></span><span></span><span></span><span></span><span></span>
-                                <span></span><span></span><span></span><span></span><span></span>
-                              </div>
-
-                              <div class="recording-actions">
-                                <button
-                                  type="button"
-                                  class="wa-btn-stop-record"
-                                  (click)="stopRecordingVoiceSample()"
-                                >
-                                  <svg viewBox="0 0 24 24" fill="currentColor">
-                                    <rect x="6" y="6" width="12" height="12" rx="2" />
-                                  </svg>
-                                  <span>Stop &amp; Clone Voice</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  class="wa-btn-cancel-record"
-                                  (click)="cancelRecordingVoiceSample()"
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            </div>
-                          }
-                        </div>
-                      </div>
-                    </div>
-
-                    @if (isReplacingVoice()) {
-                      <div class="wa-cancel-replace-row">
-                        <button type="button" class="wa-btn-text" (click)="isReplacingVoice.set(false)">
-                          ← Keep current custom voice
-                        </button>
-                      </div>
-                    }
-                  </div>
-                }
-
-                <!-- Status Feedback Alerts -->
-                @if (isCloningVoice()) {
-                  <div class="wa-clone-status-banner loading">
-                    <span class="spinner-sm"></span>
-                    <div class="banner-text">
-                      <span class="banner-title">Setting Up Voice...</span>
-                      <span class="banner-sub">Analyzing speech sample to create your companion's custom voice.</span>
-                    </div>
-                  </div>
-                }
-
-                @if (cloneSuccess()) {
-                  <div class="wa-clone-status-banner success">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                    </svg>
-                    <div class="banner-text">
-                      <span class="banner-title">{{ cloneSuccess() }}</span>
-                    </div>
-                  </div>
-                }
-
-                @if (cloneError()) {
-                  <div class="wa-clone-status-banner error">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-                    </svg>
-                    <div class="banner-text">
-                      <span class="banner-title">Voice Setup Failed</span>
-                      <span class="banner-sub">{{ cloneError() }}</span>
-                    </div>
-                  </div>
-                }
-
-              </div>
-            }
-          </div>
-
-          <!-- SECTION 5: DOMAIN COPILOT CAPABILITIES -->
-          <div class="wa-specialty-toggle-card">
-            <label class="wa-switch-row">
-              <input type="checkbox" formControlName="is_sports_analyst" class="wa-checkbox" />
-              <div class="switch-info">
-                <span class="switch-title">Enable Sports &amp; Match Analysis Copilot</span>
-                <span class="switch-desc">Connects real-time match data and odds to help analyze upcoming fixtures and games.</span>
-              </div>
-            </label>
-          </div>
-
-          <!-- OPTIONAL ACCORDION: DEEP PERSONALIZATION -->
-          <div class="wa-advanced-toggle-area">
-            <button
-              type="button"
-              class="wa-btn-accordion"
-              (click)="showAdvancedAccordion.set(!showAdvancedAccordion())"
-            >
-              <div class="acc-left">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                </svg>
-                <span>Personal Details (Nicknames, Catchphrases &amp; Backstory)</span>
-              </div>
-              <span class="accordion-arrow">{{ showAdvancedAccordion() ? 'Hide' : 'Expand' }}</span>
-            </button>
-
-            @if (showAdvancedAccordion()) {
-              <div class="wa-accordion-content">
-                <div class="wa-grid-2">
-                  <div class="wa-form-field-group">
-                    <label for="nicknames_for_user" class="wa-input-label">How They Address You</label>
-                    <div class="wa-input-box">
-                      <input 
-                        id="nicknames_for_user"
-                        type="text" 
-                        formControlName="nicknames_for_user"
-                        placeholder="e.g. Partner, My friend, Boss" 
-                        class="wa-field"
-                      />
-                    </div>
-                  </div>
-
-                  <div class="wa-form-field-group">
-                    <label for="catchphrases" class="wa-input-label">Signature Expressions</label>
-                    <div class="wa-input-box">
-                      <input 
-                        id="catchphrases"
-                        type="text" 
-                        formControlName="catchphrases"
-                        placeholder="e.g. Focus on what you control, Step by step" 
-                        class="wa-field"
-                      />
-                    </div>
+              <!-- Nicknames & Signature Catchphrases -->
+              <div class="wa-grid-2">
+                <div class="wa-form-field-group">
+                  <label for="nicknames_for_user" class="wa-input-label">How They Address You</label>
+                  <div class="wa-input-box">
+                    <input 
+                      id="nicknames_for_user"
+                      type="text" 
+                      formControlName="nicknames_for_user"
+                      placeholder="e.g. Partner, My friend, Scholar" 
+                      class="wa-field"
+                    />
                   </div>
                 </div>
 
                 <div class="wa-form-field-group">
-                  <label for="shared_memories_seed" class="wa-input-label">Things They Should Know About You</label>
-                  <div class="wa-input-box textarea-box">
-                    <textarea 
-                      id="shared_memories_seed"
-                      rows="2" 
-                      formControlName="shared_memories_seed"
-                      placeholder="Facts, preferences, or context they should already know from day one..." 
-                      class="wa-field wa-textarea-field"
-                    ></textarea>
-                  </div>
-                </div>
-
-                <div class="wa-form-field-group">
-                  <label for="backstory" class="wa-input-label">Backstory &amp; Perspective</label>
-                  <div class="wa-input-box textarea-box">
-                    <textarea 
-                      id="backstory"
-                      rows="2" 
-                      formControlName="backstory"
-                      placeholder="Their background, skills, or worldview..." 
-                      class="wa-field wa-textarea-field"
-                    ></textarea>
+                  <label for="catchphrases" class="wa-input-label">Signature Expressions</label>
+                  <div class="wa-input-box">
+                    <input 
+                      id="catchphrases"
+                      type="text" 
+                      formControlName="catchphrases"
+                      placeholder="e.g. Focus on what you control, Step by step" 
+                      class="wa-field"
+                    />
                   </div>
                 </div>
               </div>
-            }
-          </div>
 
-          <!-- AUTO-TEXT & NOTIFICATION SETTINGS -->
-          <div class="wa-section-card wa-autotext-settings-card">
-            <div class="wa-section-header">
-              <div class="wa-section-title-wrap">
-                <span class="wa-section-title">⏰ Auto-Text &amp; Notification Settings</span>
-                <span class="wa-section-sub">Configure how and when {{ characterForm.get('name')?.value || 'this companion' }} proactively checks in on you</span>
+              <!-- Backstory -->
+              <div class="wa-form-field-group">
+                <label for="backstory" class="wa-input-label">Backstory &amp; Background Context</label>
+                <div class="wa-input-box textarea-box">
+                  <textarea 
+                    id="backstory"
+                    rows="2" 
+                    formControlName="backstory"
+                    placeholder="Their background, skills, or worldview..." 
+                    class="wa-field wa-textarea-field"
+                  ></textarea>
+                </div>
               </div>
-            </div>
 
-            <!-- Enable / Disable Switch -->
-            <div class="wa-autotext-toggle-row">
-              <div class="wa-toggle-info">
-                <span class="toggle-title">Proactive Check-Ins</span>
-                <span class="toggle-desc">Allow this companion to send spontaneous thoughts, check-ins, or questions based on your shared conversations.</span>
+              <!-- Shared Memories Seed -->
+              <div class="wa-form-field-group">
+                <label for="shared_memories_seed" class="wa-input-label">Initial Context &amp; Shared Memory</label>
+                <div class="wa-input-box textarea-box">
+                  <textarea 
+                    id="shared_memories_seed"
+                    rows="2" 
+                    formControlName="shared_memories_seed"
+                    placeholder="Preferences, facts, or context they should remember about you..." 
+                    class="wa-field wa-textarea-field"
+                  ></textarea>
+                </div>
               </div>
-              <label class="wa-switch">
-                <input type="checkbox" formControlName="allow_proactive_checkins" />
-                <span class="wa-slider round"></span>
-              </label>
-            </div>
 
-            @if (characterForm.get('allow_proactive_checkins')?.value) {
-              <div class="wa-autotext-options">
-                <div class="wa-form-row two-col">
-                  <!-- Frequency -->
-                  <div class="wa-form-field-group">
-                    <label for="proactive_frequency" class="wa-input-label">Repetition &amp; Frequency</label>
-                    <div class="wa-input-box">
-                      <select id="proactive_frequency" formControlName="proactive_frequency" class="wa-field">
-                        <option value="6h">Frequent (Every 6 hours)</option>
-                        <option value="12h">Twice a day (Every 12 hours)</option>
-                        <option value="24h">Daily (Every 24 hours - Recommended)</option>
-                        <option value="48h">Every 2 days (48 hours)</option>
-                        <option value="weekly">Weekly</option>
-                      </select>
+
+
+              <!-- Test Vibe Preview -->
+              <div class="wa-vibe-preview-box">
+                <div class="wa-vibe-header">
+                  <span class="wa-vibe-title">Test Response Vibe</span>
+                  <button
+                    type="button"
+                    class="wa-btn-subtle-action"
+                    [disabled]="isPreviewingVibe()"
+                    (click)="onPreviewPersonaVibe()"
+                  >
+                    <span>{{ isPreviewingVibe() ? 'Generating...' : 'Preview Response' }}</span>
+                  </button>
+                </div>
+
+                @if (vibePreviewResult(); as preview) {
+                  <div class="wa-vibe-sample-chat">
+                    <div class="wa-sample-user-msg">
+                      <span class="sample-sender">You</span>
+                      <span>{{ preview.userPrompt }}</span>
+                    </div>
+                    <div class="wa-sample-ai-msg">
+                      <div class="sample-ai-top">
+                        <span class="sample-sender">{{ characterForm.get('name')?.value || 'Companion' }}</span>
+                        <button
+                          type="button"
+                          class="wa-hear-sample-btn"
+                          (click)="speakVibePreview()"
+                        >
+                          {{ isPlayingVibeAudio() ? 'Stop Audio' : 'Play Voice' }}
+                        </button>
+                      </div>
+                      <p class="sample-reply-text">{{ preview.reply }}</p>
                     </div>
                   </div>
-
-                  <!-- Preferred Time of Day -->
-                  <div class="wa-form-field-group">
-                    <label for="proactive_preferred_time" class="wa-input-label">Preferred Time Window</label>
-                    <div class="wa-input-box">
-                      <select id="proactive_preferred_time" formControlName="proactive_preferred_time" class="wa-field">
-                        <option value="anytime">Anytime (Natural)</option>
-                        <option value="morning">Morning (8:00 AM – 12:00 PM)</option>
-                        <option value="afternoon">Afternoon (12:00 PM – 6:00 PM)</option>
-                        <option value="evening">Evening (6:00 PM – 10:00 PM)</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Channels -->
-                <div class="wa-channels-group">
-                  <span class="wa-input-label">Notification Channels</span>
-                  <div class="wa-channels-grid">
-                    <label class="wa-channel-item">
-                      <input type="checkbox" formControlName="proactive_notify_push" />
-                      <div class="channel-content">
-                        <span class="channel-title">🔔 Web Push Notification</span>
-                        <span class="channel-desc">Receive browser/device alert when a check-in arrives</span>
-                      </div>
-                    </label>
-
-                    <label class="wa-channel-item">
-                      <input type="checkbox" formControlName="proactive_notify_email" />
-                      <div class="channel-content">
-                        <span class="channel-title">✉️ Email Notification (via Resend)</span>
-                        <span class="channel-desc">Send the check-in text directly to your registered email</span>
-                      </div>
-                    </label>
-                  </div>
-                </div>
+                }
               </div>
-            }
-          </div>
-
-          <!-- INTERACTIVE RESPONSE & VOICE SIMULATOR -->
-          <div class="wa-vibe-preview-box">
-            <div class="wa-vibe-header">
-              <div class="wa-vibe-title-group">
-                <span class="wa-vibe-title">Test Your Companion</span>
-                <span class="wa-vibe-sub">Preview how {{ characterForm.get('name')?.value || 'this companion' }} chats and sounds before saving</span>
-              </div>
-              <button
-                type="button"
-                class="wa-btn-subtle-action"
-                [disabled]="isPreviewingVibe()"
-                (click)="onPreviewPersonaVibe()"
-              >
-                <span>{{ isPreviewingVibe() ? 'Generating...' : 'Test Response' }}</span>
-              </button>
             </div>
+          }
+        </div>
 
-            <div class="wa-vibe-scenarios">
-              @for (pill of vibeScenarioPills; track pill) {
-                <button
-                  type="button"
-                  class="wa-scenario-chip"
-                  [class.active]="vibePreviewPrompt === pill"
-                  (click)="onPreviewPersonaVibe(pill)"
-                >
-                  "{{ pill }}"
-                </button>
-              }
-            </div>
-
-            @if (vibePreviewResult(); as preview) {
-              <div class="wa-vibe-sample-chat">
-                <div class="wa-sample-user-msg">
-                  <span class="sample-sender">You</span>
-                  <span>{{ preview.userPrompt }}</span>
-                </div>
-                <div class="wa-sample-ai-msg">
-                  <div class="sample-ai-top">
-                    <span class="sample-sender">{{ characterForm.get('name')?.value || 'Companion' }}</span>
-                    <button
-                      type="button"
-                      class="wa-hear-sample-btn"
-                      (click)="speakVibePreview()"
-                    >
-                      {{ isPlayingVibeAudio() ? 'Stop Audio' : 'Play Voice Sample' }}
-                    </button>
-                  </div>
-                  <p class="sample-reply-text">{{ preview.reply }}</p>
-                </div>
-              </div>
+        <!-- ========================================================
+             ACTION FOOTER BAR (Always available, thumb-friendly)
+             ======================================================== -->
+        <div class="wa-form-footer">
+          <a routerLink="/dashboard/characters" class="cs-btn-secondary">Cancel</a>
+          <button 
+            type="submit" 
+            class="cs-btn-primary" 
+            [disabled]="isLoading || !characterForm.get('name')?.value?.trim()"
+          >
+            @if (isLoading) {
+              <div class="wa-spinner-sm"></div>
+              <span>Saving...</span>
+            } @else {
+              <span>{{ isEditMode ? 'Save Changes' : 'Create AI Companion' }}</span>
             }
-          </div>
-
-          <!-- FOOTER ACTIONS -->
-          <div class="wa-form-actions-row">
-            <a routerLink="/dashboard/characters" class="wa-btn-cancel">Cancel</a>
-            <button type="submit" class="wa-btn-save" [disabled]="isLoading">
-              @if (isLoading) {
-                <div class="wa-spinner-sm"></div>
-                <span>Saving...</span>
-              } @else {
-                <span>{{ isEditMode ? 'Save Changes' : 'Create Companion' }}</span>
-              }
-            </button>
-          </div>
+          </button>
         </div>
       </form>
     </div>

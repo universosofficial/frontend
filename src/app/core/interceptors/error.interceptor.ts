@@ -14,9 +14,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse) {
         // Do not auto-logout on regular login/register failed attempts (which return 401/400)
+        // or on external service failures (such as speech synthesis or media uploads)
         const isAuthEndpoint = req.url.includes('/auth/login') || req.url.includes('/auth/register');
+        const isExcludedEndpoint = isAuthEndpoint || req.url.includes('/voice/') || req.url.includes('/upload');
 
-        if (error.status === 401 && !isAuthEndpoint) {
+        if (error.status === 401 && !isExcludedEndpoint) {
           console.warn('[HTTP 401] Session expired or unauthorized. Logging out...');
           authService.logout();
         }

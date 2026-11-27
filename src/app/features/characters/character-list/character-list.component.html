@@ -1,228 +1,91 @@
-<div class="wa-splash-container">
-  <div class="wa-splash-content">
-    <!-- WhatsApp Web Style Hero Art -->
-    <div class="wa-splash-hero-art">
-      <div class="wa-device-illustration">
-        <svg viewBox="0 0 24 24" class="wa-device-icon" fill="none" stroke="currentColor" stroke-width="1.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+<div class="figma-splash-container">
+  <div class="figma-splash-content">
+    <!-- Figma Premium Virtual Human Hero Header - Node 41:4157 -->
+    <div class="figma-hero-header">
+      <div class="figma-bot-logo-badge">
+        <svg viewBox="0 0 28 28" fill="none" class="figma-bot-icon">
+          <defs>
+            <linearGradient id="vhGradSplash" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8357FF"/>
+              <stop offset="100%" stop-color="#6035D0"/>
+            </linearGradient>
+          </defs>
+          <rect width="28" height="28" rx="8" fill="url(#vhGradSplash)"/>
+          <circle cx="14" cy="9.5" r="3.25" fill="#FFFFFF"/>
+          <path d="M7 21.5C7 17.634 10.134 14.5 14 14.5C17.866 14.5 21 17.634 21 21.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M20.5 4.5L21.2 6.3L23 7L21.2 7.7L20.5 9.5L19.8 7.7L18 7L19.8 6.3L20.5 4.5Z" fill="#FFFFFF"/>
         </svg>
-        <div class="wa-hero-shield">
+      </div>
+      <h1 class="figma-splash-title">Virtual Human</h1>
+      <p class="figma-splash-desc">
+        Select a conversation from the sidebar to chat, or create a new custom AI companion.
+      </p>
+
+      <!-- Quick Action Buttons -->
+      <div class="figma-hero-actions">
+        <a routerLink="/dashboard/characters/new" class="figma-btn-primary">
           <svg viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zM11 14a1 1 0 11-2 0 1 1 0 012 0zm0-7a1 1 0 10-2 0v3a1 1 0 102 0V7z" clip-rule="evenodd" />
+            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
           </svg>
-        </div>
-      </div>
-    </div>
-
-    <!-- Title and Subtitle -->
-    <h1 class="wa-splash-title">Virtual Human AI Companions</h1>
-    <p class="wa-splash-desc">
-      Chat with personal AI companions that remember what matters to you, or explore public AIs created by creators and experts.
-    </p>
-
-    <!-- Quick Features Chips -->
-    <div class="wa-feature-pills">
-      <div class="wa-feat-item">
-        <span class="wa-feat-icon">🌐</span>
-        <span>Explore Public AIs</span>
-      </div>
-      <div class="wa-feat-item">
-        <span class="wa-feat-icon">⚡</span>
-        <span>Fast &amp; Live Responses</span>
-      </div>
-      <div class="wa-feat-item">
-        <span class="wa-feat-icon">🧠</span>
-        <span>Smart Memory &amp; Sources</span>
-      </div>
-      <div class="wa-feat-item">
-        <span class="wa-feat-icon">🔒</span>
-        <span>Private &amp; Secure</span>
-      </div>
-    </div>
-
-    <!-- Quick Actions -->
-    <div class="wa-splash-actions">
-      <a routerLink="/dashboard/characters/new" class="wa-btn-primary">
-        <svg viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
-        </svg>
-        <span>Create Companion</span>
-      </a>
-      <a routerLink="/dashboard/explore" class="wa-btn-secondary">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-        </svg>
-        <span>Explore Public AIs</span>
-      </a>
-      <a routerLink="/dashboard/my-mind" class="wa-btn-secondary wa-btn-twin">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-        </svg>
-        <span>My AI Profile</span>
-      </a>
-    </div>
-
-    <!-- ========================================================
-         SECTION 1: DISCOVER PUBLIC AI MINDS (THOUGHT COMMONS)
-         ======================================================== -->
-    <div class="wa-commons-section">
-      <div class="wa-commons-header">
-        <div class="wa-commons-titles">
-          <div class="wa-section-pill">
-            <span class="wa-live-indicator"></span>
-            <span>Public Directory</span>
-          </div>
-          <h2 class="wa-commons-heading">Discover Public AIs</h2>
-          <p class="wa-commons-subheading">
-            Connect with public AI profiles created by creators, authors, and industry experts.
-          </p>
-        </div>
-        <a routerLink="/dashboard/explore" class="wa-view-all-link">
-          <span>View All</span>
+          <span>Create Companion</span>
+        </a>
+        <a routerLink="/dashboard/explore" class="figma-btn-secondary">
           <svg viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
           </svg>
+          <span>Discover Public Minds</span>
         </a>
       </div>
-
-      <!-- Quick Search Bar for Public Minds -->
-      <div class="wa-minds-search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="wa-minds-search-icon">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <input
-          type="text"
-          [ngModel]="mindsSearchQuery()"
-          (ngModelChange)="mindsSearchQuery.set($event)"
-          (keyup.enter)="onSearchMinds()"
-          placeholder="Search public AIs by name, handle, or topic..."
-          class="wa-minds-input"
-        />
-        <button (click)="onSearchMinds()" class="wa-minds-search-btn" title="Search Minds">
-          Search
-        </button>
-      </div>
-
-      <!-- Public Minds Grid -->
-      @if (isLoadingMinds()) {
-        <div class="wa-minds-loading">
-          <div class="wa-spinner"></div>
-          <span>Finding public AIs...</span>
-        </div>
-      } @else if (publicMinds().length > 0) {
-        <div class="wa-minds-grid">
-          @for (mind of publicMinds(); track mind.id) {
-            <div class="wa-mind-preview-card" (click)="onConsultMind(mind)">
-              <div class="wa-mind-card-top">
-                <!-- Avatar -->
-                <div class="wa-mind-avatar-wrap">
-                  @if (mind.avatar_url) {
-                    <img [src]="mind.avatar_url" [alt]="mind.display_name || mind.handle" class="wa-mind-avatar-img" />
-                  } @else {
-                    <div class="wa-mind-avatar-fallback">
-                      {{ (mind.display_name || mind.handle || 'M').charAt(0).toUpperCase() }}
-                    </div>
-                  }
-                </div>
-
-                <!-- Info -->
-                <div class="wa-mind-details">
-                  <div class="wa-mind-name-row">
-                    <span class="wa-mind-name">{{ mind.display_name || mind.handle }}</span>
-                    @if (mind.is_verified) {
-                      <span class="wa-verified-badge" title="Verified Profile">
-                        <svg viewBox="0 0 20 20" fill="currentColor">
-                          <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                        </svg>
-                      </span>
-                    }
-                  </div>
-                  <span class="wa-mind-handle">&#64;{{ mind.handle }}</span>
-                  @if (mind.headline) {
-                    <p class="wa-mind-headline">{{ mind.headline }}</p>
-                  }
-                </div>
-              </div>
-
-              <!-- Philosophy / Statement snippet -->
-              @if (mind.philosophy_statement) {
-                <p class="wa-mind-snippet">
-                  &ldquo;{{ mind.philosophy_statement | slice:0:110 }}{{ mind.philosophy_statement.length > 110 ? '...' : '' }}&rdquo;
-                </p>
-              }
-
-              <!-- Tags -->
-              @if (mind.tags && mind.tags.length > 0) {
-                <div class="wa-mind-tags">
-                  @for (tag of mind.tags.slice(0, 3); track tag) {
-                    <span class="wa-tag-chip">#{{ tag }}</span>
-                  }
-                </div>
-              }
-
-              <!-- Card Action Button -->
-              <div class="wa-mind-card-footer">
-                <span class="wa-consult-chip">
-                  <span>Chat Now</span>
-                  <svg viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
-                  </svg>
-                </span>
-              </div>
-            </div>
-          }
-        </div>
-      } @else {
-        <div class="wa-minds-empty">
-          <p>Explore our growing community of public AIs.</p>
-          <a routerLink="/dashboard/explore" class="wa-btn-secondary">Explore Public AIs</a>
-        </div>
-      }
     </div>
 
     <!-- ========================================================
-         SECTION 2: PRIVATE COMPANIONS (1:N)
+         COMPANIONS & BOTS GRID (Figma Nodes 201:8035 & 201:7807)
          ======================================================== -->
     @if (characterService.characters().length > 0) {
-      <div class="wa-quick-companions">
-        <div class="wa-companions-header">
-          <h3 class="wa-quick-title">Your Private Companions</h3>
-          <a routerLink="/dashboard/characters/new" class="wa-new-persona-link">+ New Companion</a>
+      <div class="figma-quick-bots-section">
+        <div class="figma-section-header">
+          <h3 class="figma-section-title">Your AI Companions</h3>
+          <a routerLink="/dashboard/characters/new" class="figma-new-link">+ Create Companion</a>
         </div>
-        <div class="wa-quick-grid">
+        <div class="figma-bots-grid">
           @for (char of characterService.characters().slice(0, 6); track char.id) {
-            <div class="wa-quick-card" (click)="onChat(char)">
-              <div class="wa-quick-avatar-wrap">
+            <div class="figma-bot-card" (click)="onChat(char)">
+              <div class="figma-card-avatar-wrap">
                 @if (char.avatar_url) {
-                  <img [src]="char.avatar_url" [alt]="char.name" class="wa-quick-avatar-img" />
+                  <img [src]="char.avatar_url" [alt]="char.name" class="figma-card-avatar-img" />
                 } @else {
-                  <div class="wa-quick-avatar" [class.official]="char.is_system">
+                  <div class="figma-card-avatar-fallback" [class.official]="char.is_system">
                     {{ char.name.charAt(0).toUpperCase() }}
                   </div>
                 }
               </div>
-              <div class="wa-quick-info">
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <span class="wa-quick-name">{{ char.name }}</span>
-                  @if (char.relationship_type) {
-                    <span class="wa-badge wa-badge-gold">{{ char.relationship_type | titlecase }}</span>
+              <div class="figma-card-info">
+                <div class="figma-card-title-row">
+                  <span class="figma-card-name" [title]="char.name">{{ char.name }}</span>
+                  @if (char.is_system || char.is_verified) {
+                    <span class="figma-official-badge">
+                      <span class="figma-sparkle">✦</span>
+                      <span>Official</span>
+                    </span>
                   }
                 </div>
-                <span class="wa-quick-tone">{{ char.tone }}</span>
+                <span class="figma-card-desc">{{ char.personality || char.tone || 'Friendly AI Companion' }}</span>
               </div>
-              <span class="wa-quick-arrow">&rarr;</span>
+              <button type="button" class="figma-card-chat-btn" title="Start Chat">
+                Chat
+              </button>
             </div>
           }
         </div>
       </div>
     }
 
-    <!-- WhatsApp Style Encryption Guarantee -->
-    <div class="wa-splash-footer">
-      <svg viewBox="0 0 20 20" fill="currentColor">
-        <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+    <!-- Figma Minimalist Security Guarantee -->
+    <div class="figma-splash-footer">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
+        <path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944z" clip-rule="evenodd" />
       </svg>
-      <span>Private conversations and smart memory active</span>
+      <span>Free private AI conversations with persistent memory</span>
     </div>
   </div>
 </div>

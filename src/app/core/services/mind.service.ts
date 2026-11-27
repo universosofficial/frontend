@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { AuthService } from './auth.service';
-import { PublicMind, MindExploreResult, MindSource, MindPublishDto, UserMind, CouncilResult, AudienceQuestion, PaidHumanSession, MindSessionMeta } from '../models/mind.model';
+import { PublicMind, MindExploreResult, MindSource, MindPublishDto, UserMind, AudienceQuestion, MindSessionMeta } from '../models/mind.model';
 import { API_BASE_URL } from '../constants/api.constants';
 
 export interface StreamConsultationParams {
@@ -127,39 +127,6 @@ export class MindService {
       .pipe(map((res) => res.data));
   }
 
-  /**
-   * Fetch all paid direct human chat sessions for the creator's VIP Inbox.
-   */
-  getPaidSessions(): Observable<PaidHumanSession[]> {
-    return this.http
-      .get<{ success: boolean; data: PaidHumanSession[] }>(`${API_BASE_URL}/my-mind/paid-sessions`)
-      .pipe(map((res) => res.data || []));
-  }
-
-  /**
-   * Send a personal verified human reply into a visitor's unlocked paid session.
-   */
-  replyToPaidSession(sessionId: number, content: string): Observable<PaidHumanSession[]> {
-    return this.http
-      .post<{ success: boolean; message: string; data: PaidHumanSession[] }>(
-        `${API_BASE_URL}/my-mind/paid-sessions/${sessionId}/reply`,
-        { content }
-      )
-      .pipe(map((res) => res.data || []));
-  }
-
-  /**
-   * Convene a Council of 2-3 AI Minds to debate and synthesize a dilemma.
-   */
-  consultCouncil(handles: string[], question: string): Observable<CouncilResult> {
-    return this.http
-      .post<{ success: boolean; data: CouncilResult }>(`${API_BASE_URL}/minds/council`, {
-        handles,
-        question,
-      })
-      .pipe(map((res) => res.data));
-  }
-
   // ==========================================
   // 2. Public Minds Discovery & Exploration
   // ==========================================
@@ -193,22 +160,6 @@ export class MindService {
     const cleanHandle = handle.replace(/^@/, '');
     return this.http
       .get<{ success: boolean; data: PublicMind }>(`${API_BASE_URL}/minds/@${cleanHandle}`)
-      .pipe(map((res) => res.data));
-  }
-
-  /**
-   * Unlock Paid Direct Human Chat ($XX per session) inside the active AI Mind conversation thread.
-   */
-  escalateToHuman(
-    handle: string,
-    escalationNote: string = ''
-  ): Observable<{ session: MindSessionMeta; messages: any[] }> {
-    const cleanHandle = handle.replace(/^@/, '');
-    return this.http
-      .post<{ success: boolean; data: { session: MindSessionMeta; messages: any[] } }>(
-        `${API_BASE_URL}/minds/@${cleanHandle}/escalate`,
-        { escalationNote }
-      )
       .pipe(map((res) => res.data));
   }
 
@@ -359,14 +310,14 @@ export class MindService {
 
   subscribeMind(characterId: number) {
     return this.http.post<{ success: boolean; is_subscribed: boolean; message: string }>(
-      `${API_BASE_URL}/characters/${characterId}`,
+      `${API_BASE_URL}/characters/${characterId}/subscribe`,
       {}
     );
   }
 
   unsubscribeMind(characterId: number) {
     return this.http.delete<{ success: boolean; is_subscribed: boolean; message: string }>(
-      `${API_BASE_URL}/characters/${characterId}`,
+      `${API_BASE_URL}/characters/${characterId}/subscribe`,
       {}
     );
   }

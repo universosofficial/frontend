@@ -14,11 +14,6 @@
     </div>
 
     <div class="wa-explore-header-actions">
-      <button type="button" class="wa-council-btn" (click)="openCouncilModal()" title="Ask 2-3 AIs to discuss a topic together">
-        <span>🏛️</span>
-        <span>Group Debate</span>
-      </button>
-
       <a routerLink="/dashboard/characters/new" class="wa-publish-mind-btn" title="Create a public AI">
         <svg viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
@@ -138,24 +133,9 @@
                   @if (mind.handle) {
                     <span class="wa-mind-handle">&#64;{{ mind.handle }}</span>
                   }
-                  @if (mind.direct_chat_enabled !== false) {
-                    <span class="wa-token-fee-pill" title="Direct Human Access Available">
-                      ◈ {{ mind.direct_chat_price || 25 }} Vasos
-                    </span>
-                  }
                 </div>
-                @if (mind.headline) {
-                  <p class="wa-mind-headline">{{ mind.headline }}</p>
-                }
               </div>
             </div>
-
-            <!-- Philosophy & Worldview Teaser -->
-            @if (mind.philosophy_statement || mind.personality; as statement) {
-              <p class="wa-mind-teaser">
-                "{{ statement | slice:0:110 }}{{ statement.length > 110 ? '...' : '' }}"
-              </p>
-            }
 
             <!-- Card Action Footer: Clean, One Primary Action + Subtle Icons -->
             <div class="wa-mind-card-footer">
@@ -171,8 +151,8 @@
                 class="wa-card-sub-icon-btn"
                 [class.subscribed]="mind.is_subscribed"
                 [disabled]="subscribingMindId() === mind.id"
-                (click)="toggleSubscription(mind, $event)"
-                [title]="mind.is_subscribed ? 'Saved in My Chats' : 'Save to My Chats'"
+                (click)="$event.stopPropagation(); toggleSubscription(mind, $event)"
+                [title]="mind.is_subscribed ? 'Saved in My Chats (Click to Remove)' : 'Save to My Chats'"
               >
                 @if (subscribingMindId() === mind.id) {
                   <span class="wa-sub-spin"></span>
@@ -204,123 +184,6 @@
       </div>
     }
   </main>
-
-  <!-- Feature #6: Boardroom / Council Mode Modal -->
-  @if (isCouncilModalOpen()) {
-    <div class="wa-council-backdrop" (click)="closeCouncilModal()">
-      <div class="wa-council-modal" (click)="$event.stopPropagation()">
-        <header class="wa-council-header">
-          <div>
-            <h2>🏛️ AI Group Debate</h2>
-            <p>Pick 2 or 3 AIs to discuss your question and compare their viewpoints.</p>
-          </div>
-          <button type="button" class="wa-council-close" (click)="closeCouncilModal()">&times;</button>
-        </header>
-
-        <div class="wa-council-body">
-          <!-- Step 1: Select 2-3 Minds -->
-          <div class="wa-council-step">
-            <label class="wa-council-label">1. Select 2–3 Advisors ({{ selectedCouncilHandles().length }}/3 selected)</label>
-            <div class="wa-council-minds-picker">
-              @for (m of minds(); track m.id) {
-                <button
-                  type="button"
-                  class="wa-council-mind-pill"
-                  [class.selected]="isMindInCouncil(m.handle)"
-                  (click)="toggleCouncilMind(m.handle)"
-                >
-                  @if (m.avatar_url) {
-                    <img [src]="m.avatar_url" class="wa-cm-avatar" alt="" />
-                  } @else {
-                    <span class="wa-cm-fallback">{{ (m.display_name || m.name || 'M').charAt(0).toUpperCase() }}</span>
-                  }
-                  <span>{{ m.display_name || m.name }}</span>
-                  @if (isMindInCouncil(m.handle)) {
-                    <span class="wa-cm-check">✓</span>
-                  }
-                </button>
-              }
-            </div>
-          </div>
-
-          <!-- Step 2: Enter Question -->
-          <div class="wa-council-step">
-            <label class="wa-council-label">2. Present Your Dilemma or Strategic Question</label>
-            <div class="wa-council-samples">
-              <button type="button" class="wa-sample-chip" (click)="setCouncilSampleQuestion('Should I bootstrap my company for profitability or raise venture capital to scale fast?')">
-                💡 Bootstrap vs. Raise VC?
-              </button>
-              <button type="button" class="wa-sample-chip" (click)="setCouncilSampleQuestion('How do I make a high-stakes career or product pivot while minimizing downside risk?')">
-                ⚡ High-Stakes Pivot
-              </button>
-              <button type="button" class="wa-sample-chip" (click)="setCouncilSampleQuestion('What is the most durable competitive moat in an AI-first world?')">
-                🛡️ AI Competitive Moat
-              </button>
-            </div>
-            <textarea
-              [(ngModel)]="councilQuestion"
-              rows="2"
-              placeholder="Ask a strategic question for the Council to debate..."
-              class="wa-council-textarea"
-            ></textarea>
-            <button
-              type="button"
-              class="wa-council-submit-btn"
-              [disabled]="isConsultingCouncil() || selectedCouncilHandles().length < 2 || !councilQuestion().trim()"
-              (click)="submitCouncilConsultation()"
-            >
-              @if (isConsultingCouncil()) {
-                <span>⚡ Convening Advisors & Synthesizing Verdict...</span>
-              } @else {
-                <span>⚡ Convene Council & Debate</span>
-              }
-            </button>
-          </div>
-
-          @if (councilError()) {
-            <div class="wa-council-error">{{ councilError() }}</div>
-          }
-
-          <!-- Step 3: Council Results -->
-          @if (councilResult(); as res) {
-            <div class="wa-council-results">
-              <div class="wa-perspectives-grid">
-                @for (p of res.perspectives; track p.handle) {
-                  <div class="wa-perspective-card">
-                    <div class="wa-p-header">
-                      @if (p.avatar_url) {
-                        <img [src]="p.avatar_url" class="wa-p-avatar" alt="" />
-                      } @else {
-                        <div class="wa-p-fallback">{{ p.display_name.charAt(0).toUpperCase() }}</div>
-                      }
-                      <div>
-                        <h4>{{ p.display_name }}</h4>
-                        <span class="wa-p-handle">&#64;{{ p.handle }}</span>
-                      </div>
-                    </div>
-                    <p class="wa-p-text">{{ p.perspective }}</p>
-                    @if (p.sources && p.sources.length > 0) {
-                      <div class="wa-p-sources">
-                        @for (s of p.sources; track s.title) {
-                          <span class="wa-p-source-chip">📄 {{ s.title }}</span>
-                        }
-                      </div>
-                    }
-                  </div>
-                }
-              </div>
-
-              <!-- Unified Council Verdict -->
-              <div class="wa-verdict-card">
-                <div class="wa-verdict-badge">⚖️ Unified Council Verdict & Action Plan</div>
-                <p class="wa-verdict-text">{{ res.synthesis }}</p>
-              </div>
-            </div>
-          }
-        </div>
-      </div>
-    </div>
-  }
 
   <!-- Social Media Share Modal -->
   @if (selectedMindToShare(); as sm) {

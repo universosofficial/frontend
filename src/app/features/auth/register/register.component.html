@@ -1,19 +1,22 @@
-<div class="wa-auth-screen">
-  <!-- WhatsApp Iconic Top Green Banner -->
-  <div class="wa-auth-top-bar">
-    <div class="wa-auth-brand">
-      <div class="wa-auth-logo">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z" />
+<div class="vh-auth-screen">
+  <!-- Minimalist Top Navigation Bar -->
+  <header class="vh-auth-top-bar">
+    <div class="vh-auth-brand" routerLink="/" title="Virtual Human">
+      <div class="vh-auth-logo">
+        <svg viewBox="0 0 28 28" fill="none" class="vh-logo-svg">
+          <circle cx="14" cy="9.5" r="3.25" fill="#FFFFFF"/>
+          <path d="M7 21.5C7 17.634 10.134 14.5 14 14.5C17.866 14.5 21 17.634 21 21.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M20.5 4.5L21.2 6.3L23 7L21.2 7.7L20.5 9.5L19.8 7.7L18 7L19.8 6.3L20.5 4.5Z" fill="#FFFFFF"/>
         </svg>
       </div>
-      <span class="wa-brand-text">Virtual Human</span>
+      <span class="vh-brand-name">Virtual Human</span>
     </div>
 
     <!-- Theme Toggle -->
     <button 
+      type="button"
       (click)="themeService.toggleTheme()" 
-      class="wa-icon-btn wa-auth-theme-btn" 
+      class="vh-icon-btn vh-auth-theme-btn" 
       [title]="themeService.currentTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
     >
       @if (themeService.currentTheme() === 'dark') {
@@ -27,23 +30,31 @@
         </svg>
       }
     </button>
-  </div>
+  </header>
 
-  <!-- Centered WhatsApp Web Register Card -->
-  <div class="wa-auth-card-wrapper">
-    <div class="wa-auth-card">
-      <div class="wa-card-header">
+  <!-- Centered Figma-Grade Glassmorphism Auth Card -->
+  <main class="vh-auth-card-wrapper">
+    <div class="vh-auth-card">
+      <div class="vh-card-header">
+        <div class="vh-card-logo-disc">
+          <svg viewBox="0 0 28 28" fill="none" class="vh-card-logo-svg">
+            <circle cx="14" cy="9.5" r="3.25" fill="#FFFFFF"/>
+            <path d="M7 21.5C7 17.634 10.134 14.5 14 14.5C17.866 14.5 21 17.634 21 21.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M20.5 4.5L21.2 6.3L23 7L21.2 7.7L20.5 9.5L19.8 7.7L18 7L19.8 6.3L20.5 4.5Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+
         @if (currentStep === 'register') {
-          <h1 class="wa-card-title">Create an account</h1>
-          <p class="wa-card-sub">Create your account to chat with AI companions and build your AI twin</p>
+          <h1 class="vh-card-title">Create your account</h1>
+          <p class="vh-card-sub">Start chatting with private AI companions &amp; explore public minds</p>
         } @else {
-          <h1 class="wa-card-title">Check your email</h1>
-          <p class="wa-card-sub">We sent a 6-digit confirmation code to <strong>{{ pendingEmail }}</strong></p>
+          <h1 class="vh-card-title">Check your email</h1>
+          <p class="vh-card-sub">We sent a 6-digit confirmation code to <strong>{{ pendingEmail }}</strong></p>
         }
       </div>
 
       @if (errorMessage) {
-        <div class="wa-error-alert" role="alert">
+        <div class="vh-alert error" role="alert">
           <svg viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
           </svg>
@@ -52,7 +63,7 @@
       }
 
       @if (successMessage) {
-        <div class="wa-success-alert" role="status">
+        <div class="vh-alert success" role="status">
           <svg viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
           </svg>
@@ -62,109 +73,112 @@
 
       <!-- STEP 1: Registration Form -->
       @if (currentStep === 'register') {
-        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="wa-auth-form" novalidate>
-          <div class="wa-field-group">
-            <label for="reg-email" class="wa-label">Email Address</label>
-            <div class="wa-input-pill" [class.is-invalid]="email?.invalid && email?.touched">
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="vh-auth-form" novalidate>
+          <div class="vh-field-group">
+            <label for="reg-email" class="vh-label">Email Address</label>
+            <div class="vh-input-wrap" [class.is-invalid]="email?.invalid && email?.touched">
               <input 
                 id="reg-email"
                 type="email" 
                 formControlName="email"
                 placeholder="you@example.com"
-                class="wa-input"
+                class="vh-input"
+                autocomplete="email"
               />
             </div>
             @if (email?.invalid && email?.touched) {
-              <span class="wa-error-text">
+              <span class="vh-error-text">
                 @if (email?.errors?.['required']) { <span>Email is required.</span> }
                 @if (email?.errors?.['email']) { <span>Enter a valid email address.</span> }
               </span>
             }
           </div>
 
-          <div class="wa-field-group">
-            <label for="reg-password" class="wa-label">Password</label>
-            <div class="wa-input-pill" [class.is-invalid]="password?.invalid && password?.touched">
+          <div class="vh-field-group">
+            <label for="reg-password" class="vh-label">Password</label>
+            <div class="vh-input-wrap" [class.is-invalid]="password?.invalid && password?.touched">
               <input 
                 id="reg-password"
                 type="password" 
                 formControlName="password"
                 placeholder="At least 8 characters"
-                class="wa-input"
+                class="vh-input"
+                autocomplete="new-password"
               />
             </div>
             @if (password?.invalid && password?.touched) {
-              <span class="wa-error-text">
+              <span class="vh-error-text">
                 @if (password?.errors?.['required']) { <span>Password is required.</span> }
                 @if (password?.errors?.['minlength']) { <span>Password must be at least 8 characters.</span> }
               </span>
             }
           </div>
 
-          <div class="wa-field-group">
-            <label for="reg-confirm-password" class="wa-label">Confirm Password</label>
-            <div class="wa-input-pill" [class.is-invalid]="(confirmPassword?.invalid || isPasswordMismatch) && confirmPassword?.touched">
+          <div class="vh-field-group">
+            <label for="reg-confirm-password" class="vh-label">Confirm Password</label>
+            <div class="vh-input-wrap" [class.is-invalid]="(confirmPassword?.invalid || isPasswordMismatch) && confirmPassword?.touched">
               <input 
                 id="reg-confirm-password"
                 type="password" 
                 formControlName="confirmPassword"
                 placeholder="Repeat password"
-                class="wa-input"
+                class="vh-input"
+                autocomplete="new-password"
               />
             </div>
             @if (confirmPassword?.touched) {
-              <span class="wa-error-text">
+              <span class="vh-error-text">
                 @if (confirmPassword?.errors?.['required']) { <span>Please confirm your password.</span> }
                 @else if (isPasswordMismatch) { <span>Passwords do not match.</span> }
               </span>
             }
           </div>
 
-          <button type="submit" class="wa-btn-submit" [disabled]="isLoading">
+          <button type="submit" class="vh-btn-submit" [disabled]="isLoading">
             @if (isLoading) {
-              <span class="wa-spinner-sm"></span> Sending verification code...
+              <span class="vh-spinner-sm"></span> Creating account...
             } @else {
-              Register &amp; Verify Email
+              Create Free Account
             }
           </button>
         </form>
 
-        <div class="wa-card-footer">
-          <p>Already have an account? <a routerLink="/login" class="wa-link">Sign in</a></p>
+        <div class="vh-card-footer">
+          <p>Already have an account? <a routerLink="/login" class="vh-link">Sign in</a></p>
         </div>
       } @else {
         <!-- STEP 2: Email Verification Code Entry -->
-        <div class="wa-auth-form">
-          <div class="wa-field-group">
-            <label for="reg-code" class="wa-label">6-Digit Verification Code</label>
-            <div class="wa-input-pill wa-otp-input-pill">
+        <div class="vh-auth-form">
+          <div class="vh-field-group">
+            <label for="reg-code" class="vh-label">6-Digit Verification Code</label>
+            <div class="vh-input-wrap">
               <input 
                 id="reg-code"
                 type="text" 
                 [(ngModel)]="verificationCode"
                 maxlength="6"
                 placeholder="000000"
-                class="wa-input wa-otp-input"
+                class="vh-input vh-otp-input"
                 (keydown.enter)="onVerifyCode()"
                 autocomplete="one-time-code"
                 autofocus
               />
             </div>
-            <span class="wa-hint-text">Enter the 6 numbers sent to your inbox or spam folder.</span>
+            <span class="vh-hint-text">Enter the 6 numbers sent to your email address.</span>
           </div>
 
-          <button type="button" class="wa-btn-submit" (click)="onVerifyCode()" [disabled]="isLoading || verificationCode.length < 6">
+          <button type="button" class="vh-btn-submit" (click)="onVerifyCode()" [disabled]="isLoading || verificationCode.length < 6">
             @if (isLoading) {
-              <span class="wa-spinner-sm"></span> Verifying...
+              <span class="vh-spinner-sm"></span> Verifying...
             } @else {
               Verify &amp; Activate Account
             }
           </button>
 
-          <div class="wa-otp-actions">
+          <div class="vh-sub-actions">
             <button 
               type="button" 
-              class="wa-btn-text" 
+              class="vh-link-btn" 
               (click)="onResendCode()" 
               [disabled]="resendCountdown > 0 || isLoading"
             >
@@ -174,25 +188,25 @@
                 Resend code
               }
             </button>
-            <span class="wa-divider">&bull;</span>
-            <button type="button" class="wa-btn-text" (click)="backToRegister()">
+            <span class="vh-bullet">&bull;</span>
+            <button type="button" class="vh-link-btn" (click)="backToRegister()">
               Use different email
             </button>
           </div>
         </div>
 
-        <div class="wa-card-footer">
-          <p>Already verified? <a routerLink="/login" class="wa-link">Sign in</a></p>
+        <div class="vh-card-footer">
+          <p>Already verified? <a routerLink="/login" class="vh-link">Sign in</a></p>
         </div>
       }
     </div>
 
     <!-- Security notice -->
-    <div class="wa-auth-notice">
+    <div class="vh-auth-notice">
       <svg viewBox="0 0 20 20" fill="currentColor">
         <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
       </svg>
-      <span>Your personal data and conversations are always private and protected</span>
+      <span>100% Free &bull; Private &amp; Sovereign AI Companions</span>
     </div>
-  </div>
+  </main>
 </div>

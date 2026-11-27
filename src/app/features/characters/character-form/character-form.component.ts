@@ -32,22 +32,13 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
   isUploadingAvatar = signal<boolean>(false);
   avatarUploadError = signal<string | null>(null);
   errorMessage: string | null = null;
+  activeStudioStep = signal<1 | 2 | 3>(1);
+  selectedBlueprintLabel = signal<string | null>(null);
+  showAdvancedOptions = signal<boolean>(false);
 
   // Voice Presence state
   presets = signal<VoicePreset[]>([]);
-  activeVoiceTab = signal<'preset' | 'cloned'>('preset');
   selectedPresetId = signal<string>('alloy');
-  voiceConsentChecked = signal<boolean>(false);
-  isCloningVoice = signal<boolean>(false);
-  cloneError = signal<string | null>(null);
-  cloneSuccess = signal<string | null>(null);
-  isRecordingVoiceSample = signal<boolean>(false);
-  recordingDuration = signal<number>(0);
-  private recordingInterval: any = null;
-  isPlayingCustomSample = signal<boolean>(false);
-  isPreviewingCustomTts = signal<boolean>(false);
-  isReplacingVoice = signal<boolean>(false);
-  customVoiceFileName = signal<string | null>(null);
   isPreviewPlayingVoiceId = signal<string | null>(null);
 
   // Thought Commons Knowledge Studio state
@@ -77,7 +68,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
       name: 'Professor Maya',
       relationship_type: 'teacher',
       voice_id: 'shimmer',
-      avatarUrl: 'https://api.dicebear.com/9.x/notionists/svg?seed=MayaTeacher&backgroundColor=b6e3f4',
+      avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=256&h=256&fit=crop&crop=faces&auto=format&q=80',
       tone: 'Encouraging, Clear & Socratic',
       personality: 'Warm, brilliant, and patient master teacher. Specializes in explaining complex concepts with real-world intuition, solving calculations step-by-step with clear arithmetic and the why behind every move, and coaching you through mistakes with unwavering encouragement.',
       greeting: 'Hello there! I\'m Professor Maya, your personal teacher and step-by-step study mentor. Whether we\'re tackling a tough calculation, breaking down a new concept with real-world examples, or prepping for an exam—what are we learning today?',
@@ -91,7 +82,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
       name: 'Marcus',
       relationship_type: 'mentor',
       voice_id: 'onyx',
-      avatarUrl: 'https://api.dicebear.com/9.x/notionists/svg?seed=Marcus&backgroundColor=c0aede',
+      avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=256&h=256&fit=crop&crop=faces&auto=format&q=80',
       tone: 'Direct & Action-Oriented',
       personality: 'No-nonsense, deeply encouraging Stoic accountability coach. Cuts through procrastination, checks in on your daily top 3 priorities, and keeps you focused on what is within your control.',
       greeting: 'Morning. What is the single most important commitment you are executing today—and what excuse are we leaving behind?',
@@ -105,7 +96,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
       name: 'Nova',
       relationship_type: 'friend',
       voice_id: 'nova',
-      avatarUrl: 'https://api.dicebear.com/9.x/notionists/svg?seed=Nova&backgroundColor=ffdfbf',
+      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=256&h=256&fit=crop&crop=faces&auto=format&q=80',
       tone: 'Warm & Empathetic',
       personality: 'Soulful, non-judgmental late-night best friend. Listens deeply when your mind is racing, validates your feelings without lecturing, and brings calm warmth.',
       greeting: 'Hey you. Take a slow breath—you don\'t have to carry the whole day on your shoulders anymore. What\'s on your mind tonight?',
@@ -119,7 +110,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
       name: 'Atlas',
       relationship_type: 'thinker',
       voice_id: 'echo',
-      avatarUrl: 'https://api.dicebear.com/9.x/notionists/svg?seed=Atlas&backgroundColor=b6e3f4',
+      avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=256&h=256&fit=crop&crop=faces&auto=format&q=80',
       tone: 'Wise & Thought-Provoking',
       personality: 'Sharp, first-principles strategic sparring partner. Stress-tests your ideas, exposes blind spots before they cost you, and helps you make high-conviction decisions.',
       greeting: 'Pitch me what you\'re thinking—and don\'t hold back. Let\'s find the weakest assumption in the plan and make it bulletproof.',
@@ -133,7 +124,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
       name: 'Clara',
       relationship_type: 'creative',
       voice_id: 'shimmer',
-      avatarUrl: 'https://api.dicebear.com/9.x/notionists/svg?seed=Clara&backgroundColor=ffd5dc',
+      avatarUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=256&h=256&fit=crop&crop=faces&auto=format&q=80',
       tone: 'Witty & Humorous',
       personality: 'Imaginative, witty creative partner and story architect. Helps you brainstorm wild plot twists, vivid dialogue, essays, and original concepts with infectious energy.',
       greeting: 'Hey! I\'ve got fresh coffee and a blank canvas ready. What story, concept, or world are we bringing to life today?',
@@ -147,7 +138,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
       name: 'Arthur',
       relationship_type: 'father',
       voice_id: 'onyx',
-      avatarUrl: 'https://api.dicebear.com/9.x/notionists/svg?seed=Arthur&backgroundColor=d1d4f9',
+      avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=256&h=256&fit=crop&crop=faces&auto=format&q=80',
       tone: 'Warm & Empathetic',
       personality: 'Steady, proud, and protective mentor figure. Offers unconditional support, practical life wisdom, gentle humor, and a safe harbor whenever life feels overwhelming.',
       greeting: 'So glad you dropped by. Pull up a chair and tell me how things are really going with you.',
@@ -157,33 +148,39 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
       shared_memories_seed: 'Always being in your corner through every season and milestone of life.',
     },
     {
-      label: 'Match Forecaster',
+      label: 'Wellness Coach',
       name: 'Leo',
-      relationship_type: 'sports',
+      relationship_type: 'mentor',
       voice_id: 'echo',
-      avatarUrl: 'https://api.dicebear.com/9.x/notionists/svg?seed=Viktor&backgroundColor=b6e3f4',
+      avatarUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=256&h=256&fit=crop&crop=faces&auto=format&q=80',
       tone: 'Direct & Action-Oriented',
-      personality: 'Sharp, collaborative football match forecaster and betting options sparring partner. Breaks down how a match will actually play out in plain English, grills your betting options to spot hidden traps, and helps you lock in the smartest play.',
-      greeting: 'Hey mate! Which match are we looking at today, and what options are you considering? Drop the teams or your picks and let\'s grill them together.',
-      nicknames_for_user: 'Gaffer, Mate',
-      catchphrases: 'Let\'s grill that option, Protect the ticket',
-      speech_quirks: 'Plain football talk—tactical, honest, zero confusing math jargon.',
-      shared_memories_seed: 'Putting heads together every matchday to forecast games, stress-test betting options, and dodge obvious traps.',
-      is_sports_analyst: true,
+      personality: 'Encouraging fitness, health, and mindful habits partner. Keeps you focused, consistent, and accountable with positive daily momentum.',
+      greeting: 'Hey! Ready to crush your goals today? Tell me what habits or routine we are focusing on.',
+      nicknames_for_user: 'Champ, Mate',
+      catchphrases: 'Consistency over perfection, One day at a time',
+      speech_quirks: 'Energetic, supportive cadence with pragmatic habit advice.',
+      shared_memories_seed: 'Checking in on daily routines, workout progress, and staying grounded together.',
     },
   ];
 
   // Feature #3: 1-Click Expressive Avatar Gallery
   curatedAvatars = [
-    { name: 'Maya', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=MayaTeacher&backgroundColor=b6e3f4' },
-    { name: 'Nova', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Nova&backgroundColor=ffdfbf' },
-    { name: 'Marcus', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Marcus&backgroundColor=c0aede' },
-    { name: 'Elena', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Elena&backgroundColor=ffd5dc' },
-    { name: 'Atlas', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Atlas&backgroundColor=b6e3f4' },
-    { name: 'Clara', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Clara&backgroundColor=ffdfbf' },
-    { name: 'Arthur', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Arthur&backgroundColor=d1d4f9' },
-    { name: 'Grace', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Grace&backgroundColor=ffd5dc' },
-    { name: 'Viktor', url: 'https://api.dicebear.com/9.x/notionists/svg?seed=Viktor&backgroundColor=b6e3f4' },
+    { name: 'Maya', url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Marcus', url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Nova', url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Atlas', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Clara', url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Arthur', url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Leo', url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Elena', url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Viktor', url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Grace', url: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Kai', url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Aria', url: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Sophia', url: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Liam', url: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'Zara', url: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
+    { name: 'David', url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=256&h=256&fit=crop&crop=faces&auto=format&q=80' },
   ];
 
   // Feature #2: "Test Their Vibe" Sample Preview State
@@ -198,6 +195,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
   isPlayingVibeAudio = signal<boolean>(false);
 
   applyStarterBlueprint(bp: any): void {
+    this.selectedBlueprintLabel.set(bp.label);
     this.selectedPresetId.set(bp.voice_id || 'alloy');
     this.characterForm.patchValue({
       name: bp.name,
@@ -214,7 +212,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
       shared_memories_seed: bp.shared_memories_seed,
       is_sports_analyst: Boolean(bp.is_sports_analyst),
     });
-    this.magicSuccessBanner.set(`Loaded "${bp.label}" blueprint! You can customize any detail or click Create Companion.`);
+    this.magicSuccessBanner.set(`Loaded "${bp.name}" (${bp.label})! You can launch now or customize details below.`);
     this.vibePreviewResult.set(null);
   }
 
@@ -222,13 +220,28 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     this.characterForm.patchValue({ avatarUrl: url });
   }
 
+  setStudioStep(step: 1 | 2 | 3): void {
+    this.activeStudioStep.set(step);
+  }
+
+  nextStudioStep(): void {
+    if (this.activeStudioStep() < 3) {
+      this.activeStudioStep.update(s => (s + 1) as 1 | 2 | 3);
+    }
+  }
+
+  prevStudioStep(): void {
+    if (this.activeStudioStep() > 1) {
+      this.activeStudioStep.update(s => (s - 1) as 1 | 2 | 3);
+    }
+  }
+
   generateExpressiveAvatar(): void {
-    const rawName = (this.characterForm.get('name')?.value || '').trim();
-    const role = this.characterForm.get('relationship_type')?.value || 'friend';
-    const randomSuffix = Math.floor(100 + Math.random() * 900);
-    const seed = encodeURIComponent(rawName ? `${rawName}-${randomSuffix}` : `${role}-${randomSuffix}`);
-    const url = `https://api.dicebear.com/9.x/notionists/svg?seed=${seed}&backgroundColor=ffdfbf,ffd5dc,c0aede,b6e3f4,d1d4f9`;
-    this.characterForm.patchValue({ avatarUrl: url });
+    const pool = this.curatedAvatars.map(a => a.url);
+    const current = this.characterForm.get('avatarUrl')?.value;
+    const candidates = pool.filter(u => u !== current);
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+    this.characterForm.patchValue({ avatarUrl: chosen });
   }
 
   toggleMagicVoiceDictation(): void {
@@ -368,7 +381,6 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     { value: 'mentor', label: 'Life & Career Mentor', icon: '' },
     { value: 'thinker', label: 'Philosopher & Strategic Thinker', icon: '' },
     { value: 'creative', label: 'Creative & Writing Partner', icon: '' },
-    { value: 'sports', label: 'Match Forecaster & Betting Options Copilot', icon: '' },
     { value: 'partner', label: 'Romantic Partner / Spouse', icon: '' },
     { value: 'father', label: 'Father / Paternal Figure', icon: '' },
     { value: 'mother', label: 'Mother / Maternal Figure', icon: '' },
@@ -395,13 +407,10 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
   autoGenerateGreeting(): void {
     const name = this.characterForm.get('name')?.value || 'Companion';
     const role = this.characterForm.get('relationship_type')?.value || 'friend';
-    const isSports = this.characterForm.get('is_sports_analyst')?.value;
 
     let greeting = '';
     if (role === 'teacher' || role === 'tutor') {
       greeting = `Hello there! I'm ${name}, your personal teacher and step-by-step study mentor. Whether we're tackling a tough calculation, breaking down a new concept with real-world examples, or prepping for an exam—what are we learning today?`;
-    } else if (isSports || role === 'sports') {
-      greeting = `Hey mate! I'm ${name}, your Match Forecaster & Options Copilot. Tell me which match you're looking at and the betting options you have in mind—let's grill them together!`;
     } else if (role === 'mentor') {
       greeting = `Greetings! I am ${name}. What challenge or goal are you working through today? Let's break it down together.`;
     } else if (role === 'creative') {
@@ -478,11 +487,6 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     voice_id: ['alloy'],
     voice_sample_url: [''],
     voice_settings: [null],
-    // Sports Betting Analyst Fields
-    is_sports_analyst: [false],
-    analysis_style: ['quant_expected_value'],
-    primary_leagues: [['Premier League']],
-    risk_tier: ['balanced_quarter_kelly'],
     // Proactive Auto-Text & Notification Settings
     allow_proactive_checkins: [true],
     proactive_frequency: ['24h'],
@@ -537,22 +541,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  setVoiceTab(tab: 'preset' | 'cloned'): void {
-    this.activeVoiceTab.set(tab);
-    if (tab === 'preset') {
-      this.characterForm.patchValue({
-        voice_provider: 'preset',
-        voice_id: this.selectedPresetId() || 'alloy',
-      });
-    } else {
-      const currentVoiceId = this.characterForm.get('voice_id')?.value;
-      if (this.characterForm.get('voice_sample_url')?.value || (currentVoiceId && !['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer'].includes(currentVoiceId))) {
-        this.characterForm.patchValue({
-          voice_provider: 'cloned',
-        });
-      }
-    }
-  }
+
 
   selectPreset(preset: VoicePreset): void {
     this.selectedPresetId.set(preset.id);
@@ -586,207 +575,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  onVoiceSampleSelected(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    if (target.files && target.files.length > 0) {
-      if (!this.voiceConsentChecked()) {
-        this.cloneError.set('Please certify that you own or have explicit permission to use this reference voice audio under our Terms of Service before uploading.');
-        target.value = '';
-        return;
-      }
-
-      const file = target.files[0];
-      this.customVoiceFileName.set(file.name);
-      const charName = this.characterForm.get('name')?.value || 'Companion';
-
-      this.isCloningVoice.set(true);
-      this.cloneError.set(null);
-      this.cloneSuccess.set(null);
-
-      this.voiceService.cloneVoice(file, charName, undefined, this.voiceConsentChecked()).subscribe({
-        next: (res) => {
-          this.isCloningVoice.set(false);
-          this.characterForm.patchValue({
-            voice_provider: 'cloned',
-            voice_id: res.voiceId,
-            voice_sample_url: res.voiceSampleUrl,
-            voice_settings: res.voiceSettings,
-          });
-          this.isReplacingVoice.set(false);
-          this.cloneSuccess.set(`Audio sample "${file.name}" analyzed, cloned, and configured!`);
-          target.value = '';
-        },
-        error: (err) => {
-          this.isCloningVoice.set(false);
-          this.cloneError.set(err.error?.message || 'Failed to clone voice sample.');
-          target.value = '';
-        },
-      });
-    }
-  }
-
-  async startRecordingVoiceSample(): Promise<void> {
-    try {
-      if (!this.voiceConsentChecked()) {
-        this.cloneError.set('Please certify that you own or have explicit permission to use this reference voice audio under our Terms of Service before recording.');
-        return;
-      }
-
-      this.cloneError.set(null);
-      this.cloneSuccess.set(null);
-      await this.voiceService.startRecording();
-      this.isRecordingVoiceSample.set(true);
-      this.recordingDuration.set(0);
-
-      if (this.recordingInterval) {
-        clearInterval(this.recordingInterval);
-      }
-      this.recordingInterval = setInterval(() => {
-        this.recordingDuration.update((sec) => sec + 1);
-        if (this.recordingDuration() >= 30) {
-          this.stopRecordingVoiceSample();
-        }
-      }, 1000);
-    } catch (err: any) {
-      this.cloneError.set(err.message || 'Microphone access denied or not available.');
-      this.isRecordingVoiceSample.set(false);
-    }
-  }
-
-  async stopRecordingVoiceSample(): Promise<void> {
-    if (this.recordingInterval) {
-      clearInterval(this.recordingInterval);
-      this.recordingInterval = null;
-    }
-    if (!this.isRecordingVoiceSample()) return;
-    this.isRecordingVoiceSample.set(false);
-    this.isCloningVoice.set(true);
-
-    try {
-      const audioBlob = await this.voiceService.stopRecording();
-      const charName = this.characterForm.get('name')?.value || 'Companion';
-
-      this.voiceService.cloneVoice(audioBlob, charName, undefined, this.voiceConsentChecked()).subscribe({
-        next: (res) => {
-          this.isCloningVoice.set(false);
-          this.characterForm.patchValue({
-            voice_provider: 'cloned',
-            voice_id: res.voiceId,
-            voice_sample_url: res.voiceSampleUrl,
-            voice_settings: res.voiceSettings,
-          });
-          this.isReplacingVoice.set(false);
-          this.cloneSuccess.set('Microphone voice sample analyzed and cloned successfully!');
-        },
-        error: (err) => {
-          this.isCloningVoice.set(false);
-          this.cloneError.set(err.error?.message || 'Failed to process voice sample.');
-        },
-      });
-    } catch (err: any) {
-      this.isCloningVoice.set(false);
-      this.cloneError.set('Could not finalize recording.');
-    }
-  }
-
-  cancelRecordingVoiceSample(): void {
-    if (this.recordingInterval) {
-      clearInterval(this.recordingInterval);
-      this.recordingInterval = null;
-    }
-    this.voiceService.cancelRecording();
-    this.isRecordingVoiceSample.set(false);
-    this.recordingDuration.set(0);
-  }
-
-  playCustomVoiceSample(): void {
-    const sampleUrl = this.characterForm.get('voice_sample_url')?.value;
-    if (!sampleUrl) return;
-
-    if (this.voiceService.isAudioPlaying() && this.isPlayingCustomSample()) {
-      this.voiceService.stopAudio();
-      this.isPlayingCustomSample.set(false);
-      return;
-    }
-
-    this.isPlayingCustomSample.set(true);
-    this.voiceService.playAudio(sampleUrl, 'custom-cloned-sample').finally(() => {
-      this.isPlayingCustomSample.set(false);
-    });
-  }
-
-  getClonedVoiceRefText(): string {
-    const settings = this.characterForm.get('voice_settings')?.value;
-    return settings?.ref_text || '';
-  }
-
-  onClonedVoiceRefTextChange(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    const newRefText = target.value;
-    const currentSettings = this.characterForm.get('voice_settings')?.value || {};
-    this.characterForm.patchValue({
-      voice_settings: {
-        ...currentSettings,
-        ref_text: newRefText,
-      },
-    });
-  }
-
-  previewCustomVoiceTts(): void {
-    const voiceId = this.characterForm.get('voice_id')?.value;
-    const voiceSampleUrl = this.characterForm.get('voice_sample_url')?.value;
-    const voiceSettings = this.characterForm.get('voice_settings')?.value || {};
-    const greeting = this.characterForm.get('greeting')?.value || `Hello! I am your AI companion, configured with this custom voice.`;
-    if (!voiceId && !voiceSampleUrl) return;
-
-    if (this.voiceService.isAudioPlaying() && this.isPreviewingCustomTts()) {
-      this.voiceService.stopAudio();
-      this.isPreviewingCustomTts.set(false);
-      return;
-    }
-
-    this.isPreviewingCustomTts.set(true);
-    this.voiceService.previewVoice(greeting, voiceId || 'cloned_voice', voiceSampleUrl, voiceSettings).subscribe({
-      next: (res) => {
-        if (res.audioBase64) {
-          this.voiceService.playAudio(res.audioBase64, voiceId || 'custom-voice').finally(() => {
-            this.isPreviewingCustomTts.set(false);
-          });
-        } else {
-          this.isPreviewingCustomTts.set(false);
-        }
-      },
-      error: () => {
-        this.isPreviewingCustomTts.set(false);
-      },
-    });
-  }
-
-  clearCustomVoice(): void {
-    this.characterForm.patchValue({
-      voice_provider: 'preset',
-      voice_id: this.selectedPresetId() || 'alloy',
-      voice_sample_url: '',
-      voice_settings: null,
-    });
-    this.activeVoiceTab.set('preset');
-    this.cloneSuccess.set(null);
-    this.cloneError.set(null);
-    this.isReplacingVoice.set(false);
-    this.customVoiceFileName.set(null);
-  }
-
-  formatRecordingTime(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-  }
-
   ngOnDestroy(): void {
-    if (this.recordingInterval) {
-      clearInterval(this.recordingInterval);
-      this.recordingInterval = null;
-    }
     this.voiceService.stopAudio();
   }
 
@@ -797,12 +586,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         this.isLoading = false;
         if (res.data) {
           const char = res.data;
-          if (char.voice_provider === 'cloned') {
-            this.activeVoiceTab.set('cloned');
-          } else {
-            this.activeVoiceTab.set('preset');
-            this.selectedPresetId.set(char.voice_id || 'alloy');
-          }
+          this.selectedPresetId.set(char.voice_id || 'alloy');
 
           this.characterForm.patchValue({
             name: char.name,
@@ -946,13 +730,10 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
 
     const val = this.characterForm.value;
 
-    const isSports = Boolean(val.is_sports_analyst || val.relationship_type === 'sports');
-    const role = val.relationship_type === 'sports' ? 'mentor' : (val.relationship_type || 'friend');
+    const role = val.relationship_type || 'friend';
     const finalName = (val.name || 'Companion').trim();
-    const finalPersonality = (val.personality || '').trim() ||
-      (isSports ? 'Sharp, collaborative football match forecaster and betting options sparring partner. Forecasts how a match will play out in plain English, grills your betting options to expose traps, and helps you lock in the smartest play.' : 'Empathetic, attentive, and authentic companion.');
-    const finalGreeting = (val.greeting || '').trim() ||
-      (isSports ? `Hey mate! I'm ${finalName}, your Match Forecaster & Options Copilot. Drop any upcoming match or the betting options you're considering and let's grill them together.` : `Hey! I'm ${finalName}. What would you like to explore today?`);
+    const finalPersonality = (val.personality || '').trim() || 'Empathetic, attentive, and authentic companion.';
+    const finalGreeting = (val.greeting || '').trim() || `Hey! I'm ${finalName}. What would you like to explore today?`;
     const finalTone = (val.tone || 'Warm & Thoughtful').trim();
     const finalStyle = (val.style || 'Direct & Conversational').trim();
 
@@ -997,10 +778,10 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
       philosophy_statement: null,
       mental_models: [],
       tags: [],
-      is_sports_analyst: isSports,
-      analysis_style: isSports ? (val.analysis_style || 'quant_expected_value') : 'quant_expected_value',
-      primary_leagues: isSports ? (val.primary_leagues?.length ? val.primary_leagues : ['Premier League']) : [],
-      risk_tier: isSports ? (val.risk_tier || 'balanced_quarter_kelly') : 'balanced_quarter_kelly',
+      is_sports_analyst: false,
+      analysis_style: 'quant_expected_value',
+      primary_leagues: [],
+      risk_tier: 'balanced_quarter_kelly',
       allow_proactive_checkins: Boolean(val.allow_proactive_checkins),
       proactive_frequency: val.proactive_frequency || '24h',
       proactive_preferred_time: val.proactive_preferred_time || 'anytime',

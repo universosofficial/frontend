@@ -60,10 +60,6 @@
                 <span class="wa-status-typing">
                   typing<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>
                 </span>
-              } @else if (isVoiceNoteSending()) {
-                <span class="wa-status-typing">
-                  recording audio<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>
-                </span>
               } @else if (sessionMeta()?.chat_mode === 'human_direct') {
                 <span class="wa-status-human-direct">
                   👤 Direct Channel &bull; {{ m.direct_chat_sla || 'Replies personally within a few hours' }}
@@ -77,8 +73,8 @@
 
         <!-- Header Right Action Icons (Clean Virtual Human Design + Direct Human Escalation) -->
         <div class="wa-header-right">
-          @if (sessionMeta()?.is_paid_unlocked) {
-            <!-- Seamless Mode Switcher once Paid Direct Chat is Unlocked -->
+          @if (m.direct_chat_enabled !== false) {
+            <!-- 100% Free Mode Switcher: AI Mind vs Direct Human -->
             <div class="wa-mode-switcher-pill" title="Switch between AI and Direct Conversation">
               <button
                 type="button"
@@ -97,18 +93,6 @@
                 <span>👤 Direct Human</span>
               </button>
             </div>
-          } @else if (m.direct_chat_enabled !== false) {
-            <!-- Paid Escalation CTA to Talk to the Real Person -->
-            <button
-              type="button"
-              (click)="openEscalateModal()"
-              class="wa-header-human-cta-btn"
-              title="Transition from AI Mind to a direct paid chat with the real person"
-            >
-              <span class="wa-human-cta-dot"></span>
-              <span>👤 Talk to Real {{ m.display_name || m.name || m.handle }}</span>
-              <span class="wa-human-price-tag">{{ m.direct_chat_price || 25 }} ◈ Vasos</span>
-            </button>
           }
 
           <!-- Knowledge & Doctrine Button (styled like Memories button with orange count badge) -->
@@ -262,110 +246,7 @@
                     </div>
                   }
 
-                  <!-- Message Content: Voice Note or Text -->
-                  @if (msg.message_type === 'voice') {
-                    <div class="wa-voice-bubble" [class.is-playing]="voiceService.currentPlayingMessageId() === msg.id">
-                      <!-- Voice Note Avatar with Mic Disc -->
-                      <div class="wa-vn-avatar-box">
-                        @if (msg.sender_type === 'user') {
-                          <div class="wa-vn-avatar user-icon">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                            </svg>
-                          </div>
-                        } @else {
-                          @if (m.avatar_url) {
-                            <img [src]="m.avatar_url" class="wa-vn-avatar" alt="Avatar" />
-                          } @else {
-                            <div class="wa-vn-avatar ai-icon">
-                              {{ (m.display_name || m.name || m.handle || 'M').charAt(0).toUpperCase() }}
-                            </div>
-                          }
-                        }
-                        <span class="wa-vn-mic-badge">
-                          <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
-                          </svg>
-                        </span>
-                      </div>
-
-                      <!-- Play/Pause Button -->
-                      <button 
-                        type="button" 
-                        class="wa-vn-play-btn" 
-                        (click)="togglePlayVoiceNote(msg)"
-                        [title]="voiceService.currentPlayingMessageId() === msg.id && voiceService.isAudioPlaying() ? 'Pause' : 'Play voice note'"
-                      >
-                        @if (voiceService.currentPlayingMessageId() === msg.id && voiceService.isAudioPlaying()) {
-                          <svg viewBox="0 0 24 24" fill="currentColor" class="wa-vn-btn-icon">
-                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-                          </svg>
-                        } @else {
-                          <svg viewBox="0 0 24 24" fill="currentColor" class="wa-vn-btn-icon play-triangle">
-                            <path d="M8 5v14l11-7z"/>
-                          </svg>
-                        }
-                      </button>
-
-                      <!-- Waveform Track & Scrubber -->
-                      <div class="wa-vn-track-wrap">
-                        <div class="wa-vn-waveform" (click)="onSeekVoiceNote($event, msg)" title="Click to seek">
-                          @for (bar of getWaveformBars(msg.id); track $index) {
-                            <span 
-                              class="wa-vn-bar" 
-                              [style.height.px]="bar.height"
-                              [class.played]="voiceService.currentPlayingMessageId() === msg.id && $index <= (voiceService.currentPlaybackProgress() / 100) * 28"
-                            ></span>
-                          }
-                        </div>
-
-                        <div class="wa-vn-slider-track" (click)="onSeekVoiceNote($event, msg)">
-                          <div 
-                            class="wa-vn-slider-fill"
-                            [style.width.%]="voiceService.currentPlayingMessageId() === msg.id ? voiceService.currentPlaybackProgress() : 0"
-                          >
-                            <span class="wa-vn-slider-thumb"></span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Voice Note Meta & Transcript Accordion -->
-                    <div class="wa-vn-footer">
-                      <div class="wa-vn-meta-row">
-                        <span class="wa-vn-duration">
-                          @if (voiceService.currentPlayingMessageId() === msg.id) {
-                            {{ formatSeconds(voiceService.currentPlaybackTime()) }}
-                          } @else {
-                            {{ formatSeconds(msg.duration_seconds || 0) }}
-                          }
-                        </span>
-
-                        <div class="wa-vn-meta-right">
-                          @if (msg.content && msg.content !== '🎤 Voice message' && !msg.content.startsWith('🎤')) {
-                            <button type="button" class="wa-vn-transcript-btn" (click)="toggleTranscript(msg.id)">
-                              <span>{{ expandedTranscripts().has(msg.id) ? 'Hide text' : 'Transcript' }}</span>
-                            </button>
-                          }
-                          <span class="wa-timestamp">{{ msg.created_at | date:'shortTime' }}</span>
-                          @if (msg.sender_type === 'user') {
-                            <span class="wa-ticks">
-                              <svg viewBox="0 0 16 15" width="16" height="15">
-                                <path fill="currentColor" d="M15.01 3.316l-.478-.372a.365.365 0 0 0-.51.063L8.666 9.879a.32.32 0 0 1-.484.033l-.358-.325a.319.319 0 0 0-.484.032l-.378.483a.418.418 0 0 0 .036.541l1.32 1.266c.143.14.361.125.484-.033l6.272-8.048a.366.366 0 0 0-.064-.512zm-4.1 0l-.478-.372a.365.365 0 0 0-.51.063L4.566 9.879a.32.32 0 0 1-.484.033L1.891 7.769a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l6.272-8.048a.366.366 0 0 0-.063-.51z" />
-                              </svg>
-                            </span>
-                          }
-                        </div>
-                      </div>
-
-                      @if (expandedTranscripts().has(msg.id) && msg.content && msg.content !== '🎤 Voice message' && !msg.content.startsWith('🎤')) {
-                        <div class="wa-vn-transcript-box">
-                          <p class="wa-vn-transcript-text">{{ msg.content }}</p>
-                        </div>
-                      }
-                    </div>
-                  } @else {
-                    <!-- Standard Text Content -->
+                  <!-- Message Content (Knowledge-grounded text) -->
                     <div class="wa-bubble-content">
                       <p class="wa-text">{{ msg.content }}</p>
                       @if (isStreaming() && msg.sender_type === 'assistant' && msg.id === messages()[messages().length - 1].id) {
@@ -390,31 +271,102 @@
                       </div>
                     }
 
-                    <!-- Message Timestamp, Pin Takeaway & Read Ticks -->
-                    <div class="wa-meta">
-                      @if ((msg.sender_type === 'assistant' || msg.sender_type === 'creator') && msg.content) {
-                        <button
-                          type="button"
-                          class="wa-save-takeaway-btn"
-                          [class.saved]="isTakeawaySaved(msg.id)"
-                          (click)="toggleSaveTakeaway(msg)"
-                          [title]="isTakeawaySaved(msg.id) ? 'Saved to Personal Playbook' : 'Save Insight to Personal Playbook'"
-                        >
-                          <span>📌</span>
-                          <span>{{ isTakeawaySaved(msg.id) ? 'Saved' : 'Save' }}</span>
-                        </button>
-                      }
-                      <span class="wa-timestamp">{{ msg.created_at | date:'shortTime' }}</span>
-                      @if (msg.sender_type === 'user') {
+                    <!-- Figma Chat Feedback Toolbar for AI Message (Figma nodes 201:7250 & 237:29801) -->
+                    @if ((msg.sender_type === 'assistant' || msg.sender_type === 'creator') && msg.content && !isStreaming()) {
+                      <div class="figma-chat-feedback-bar">
+                        <div class="figma-feedback-left">
+                          <!-- Copy Button -->
+                          <button 
+                            type="button" 
+                            class="figma-feedback-btn" 
+                            [class.copied]="copiedMessageId() === msg.id"
+                            (click)="copyMessageText(msg.content, $event); setCopied(msg.id)"
+                            title="Copy message"
+                          >
+                            @if (copiedMessageId() === msg.id) {
+                              <span class="figma-copied-check">✓</span>
+                            } @else {
+                              <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                                <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                                <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
+                              </svg>
+                            }
+                          </button>
+
+                          <!-- Great / Like Thumbs Up Button -->
+                          <button 
+                            type="button" 
+                            class="figma-feedback-btn" 
+                            [class.active]="likedMessageIds().has(msg.id)"
+                            (click)="toggleThumbsUp(msg.id)"
+                            title="Good response"
+                          >
+                            <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                              <path d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a2 2 0 00-.8 1.6v.8z" />
+                            </svg>
+                          </button>
+
+                          <!-- Sound / Speak Audio Button -->
+                          <button 
+                            type="button" 
+                            class="figma-feedback-btn" 
+                            [class.speaking]="speakingMessageId() === msg.id"
+                            (click)="speakMessage(msg.content, msg.id)"
+                            [title]="speakingMessageId() === msg.id ? 'Stop speaking' : 'Listen with voice'"
+                          >
+                            @if (speakingMessageId() === msg.id) {
+                              <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" class="anim-pulse">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd"/>
+                              </svg>
+                            } @else {
+                              <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                                <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" clip-rule="evenodd"/>
+                              </svg>
+                            }
+                          </button>
+
+                          <!-- Pin Takeaway Button -->
+                          <button 
+                            type="button" 
+                            class="figma-feedback-btn" 
+                            [class.active]="isTakeawaySaved(msg.id)"
+                            (click)="toggleSaveTakeaway(msg)"
+                            [title]="isTakeawaySaved(msg.id) ? 'Saved to Personal Playbook' : 'Save Insight to Personal Playbook'"
+                          >
+                            <span class="figma-pin-icon">📌</span>
+                          </button>
+                        </div>
+
+                        <div class="figma-feedback-right">
+                          <span class="wa-timestamp">{{ msg.created_at | date:'shortTime' }}</span>
+
+                          <!-- Regenerate / Refresh Button -->
+                          <button 
+                            type="button" 
+                            class="figma-feedback-btn refresh-btn" 
+                            (click)="regenerateLastResponse()"
+                            title="Regenerate response"
+                          >
+                            <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                              <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    }
+
+                    <!-- User Message Timestamp & Read Ticks -->
+                    @if (msg.sender_type === 'user') {
+                      <div class="wa-meta">
+                        <span class="wa-timestamp">{{ msg.created_at | date:'shortTime' }}</span>
                         <span class="wa-ticks" title="Delivered">
                           <svg viewBox="0 0 16 15" width="16" height="15">
-                            <path fill="currentColor" d="M15.01 3.316l-.478-.372a.365.365 0 0 0-.51.063L8.666 9.879a.32.32 0 0 1-.484.033l-.358-.325a.319.319 0 0 0-.484.032l-.378.483a.418.418 0 0 0 .036.541l1.32 1.266c.143.14.361.125.484-.033l6.272-8.048a.366.366 0 0 0-.064-.512zm-4.1 0l-.478-.372a.365.365 0 0 0-.51.063L4.566 9.879a.32.32 0 0 1-.484.033L1.891 7.769a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l6.272-8.048a.366.366 0 0 0-.063-.51z" />
+                            <path fill="#ffffff" d="M15.01 3.316l-.478-.372a.365.365 0 0 0-.51.063L8.666 9.879a.32.32 0 0 1-.484.033l-.358-.325a.319.319 0 0 0-.484.032l-.378.483a.418.418 0 0 0 .036.541l1.32 1.266c.143.14.361.125.484-.033l6.272-8.048a.366.366 0 0 0-.064-.512zm-4.1 0l-.478-.372a.365.365 0 0 0-.51.063L4.566 9.879a.32.32 0 0 1-.484.033L1.891 7.769a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l6.272-8.048a.366.366 0 0 0-.063-.51z" />
                           </svg>
                         </span>
-                      }
-                    </div>
-                  }
-                </div>
+                      </div>
+                    }
+                  </div>
               </div>
             }
           }
@@ -451,108 +403,50 @@
            FLOATING FROSTED ISLAND DOCK (Input Bar)
            ======================================================== -->
       <footer class="wa-chat-input-bar" [class.human-direct-mode]="sessionMeta()?.chat_mode === 'human_direct'">
-        @if (isRecordingVoiceNote()) {
-          <!-- WhatsApp Recording Mode Bar -->
-          <div class="wa-recording-mode-bar">
-            <!-- Trash / Cancel Button -->
-            <button 
-              type="button" 
-              (click)="cancelVoiceNoteRecording()" 
-              class="wa-rec-trash-btn" 
-              title="Delete voice note"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-              </svg>
-            </button>
+        <!-- Emoji Button -->
+        <button type="button" class="wa-icon-btn" title="Emoji">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-3.5-9a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm7 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
+          </svg>
+        </button>
 
-            <!-- Recording Dot, Timer & Animated Waveform Bars -->
-            <div class="wa-rec-info-box">
-              <span class="wa-rec-dot"></span>
-              <span class="wa-rec-time">{{ recordingTimeFormatted() }}</span>
-              <div class="wa-live-waveform-bars">
-                <span class="rec-bar rb1"></span>
-                <span class="rec-bar rb2"></span>
-                <span class="rec-bar rb3"></span>
-                <span class="rec-bar rb4"></span>
-                <span class="rec-bar rb5"></span>
-                <span class="rec-bar rb6"></span>
-                <span class="rec-bar rb7"></span>
-                <span class="rec-bar rb8"></span>
-              </div>
-            </div>
+        <!-- Attachment Paperclip Button -->
+        <button type="button" class="wa-icon-btn" title="Attach">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 015 0v10.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5V6H9v9.5a3 3 0 006 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z" />
+          </svg>
+        </button>
 
-            <!-- Send Voice Note Button -->
-            <button 
-              type="button" 
-              (click)="sendVoiceNote()" 
-              class="wa-rec-send-btn" 
-              title="Send voice note"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-              </svg>
-            </button>
-          </div>
-        } @else {
-          <!-- Emoji Button -->
-          <button type="button" class="wa-icon-btn" title="Emoji">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-3.5-9a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm7 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
-            </svg>
-          </button>
+        <!-- Input Pill with Textarea -->
+        <div class="wa-input-pill">
+          <textarea
+            #consultInput
+            [(ngModel)]="userInput"
+            (keydown)="onKeyDown($event)"
+            (input)="onInputResize()"
+            [placeholder]="sessionMeta()?.chat_mode === 'human_direct' ? 'Message the real ' + (m.display_name || m.name || m.handle) + ' directly (VIP Human Channel)...' : 'Share a thought, ask anything, or explore ideas...'"
+            rows="1"
+            class="wa-textarea"
+            [disabled]="isStreaming()"
+          ></textarea>
+        </div>
 
-          <!-- Attachment Paperclip Button -->
-          <button type="button" class="wa-icon-btn" title="Attach">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 015 0v10.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5V6H9v9.5a3 3 0 006 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z" />
-            </svg>
-          </button>
-
-          <!-- Input Pill with Textarea -->
-          <div class="wa-input-pill">
-            <textarea
-              #consultInput
-              [(ngModel)]="userInput"
-              (keydown)="onKeyDown($event)"
-              (input)="onInputResize()"
-              [placeholder]="sessionMeta()?.chat_mode === 'human_direct' ? 'Message the real ' + (m.display_name || m.name || m.handle) + ' directly (VIP Human Channel)...' : 'Share a thought, ask anything, or explore ideas...'"
-              rows="1"
-              class="wa-textarea"
-              [disabled]="isStreaming() || isVoiceNoteSending()"
-            ></textarea>
-          </div>
-
-          <!-- Send Button (when text typed) or Mic Button (when empty) -->
-          @if (userInput.trim() || isStreaming() || isVoiceNoteSending()) {
-            <button
-              type="button"
-              (click)="sendConsultation()"
-              class="wa-send-btn"
-              [disabled]="!userInput.trim() || isStreaming() || isVoiceNoteSending()"
-              title="Send Message"
-            >
-              @if (isStreaming() || isVoiceNoteSending()) {
-                <div class="wa-btn-spinner"></div>
-              } @else {
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                </svg>
-              }
-            </button>
+        <!-- Send Button -->
+        <button
+          type="button"
+          (click)="sendConsultation()"
+          class="wa-send-btn"
+          [disabled]="!userInput.trim() || isStreaming()"
+          title="Send Message"
+        >
+          @if (isStreaming()) {
+            <div class="wa-btn-spinner"></div>
           } @else {
-            <button 
-              type="button"
-              (click)="startVoiceNoteRecording()" 
-              class="wa-icon-btn wa-mic-btn" 
-              title="Record Voice Note"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
-              </svg>
-            </button>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+            </svg>
           }
-        }
+        </button>
       </footer>
 
       <!-- ========================================================
@@ -607,27 +501,20 @@
                 }
               </div>
 
-              <!-- Quick Action Buttons in Drawer: Voice Call & Share -->
+              <!-- Quick Action Button in Drawer: Share -->
               <div class="wa-drawer-actions-row">
-                <button type="button" (click)="startVoiceCall()" class="wa-drawer-voice-btn" title="Start Voice Call">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-2.2 2.2a15.053 15.053 0 01-6.59-6.59l2.2-2.21a.96.96 0 00.25-1A11.36 11.36 0 018.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-.99-1.12z" />
-                  </svg>
-                  <span>Voice Call</span>
-                </button>
-
-                <button type="button" (click)="openShareModal()" class="wa-drawer-action-share-btn" title="Share Profile">
+                <button type="button" (click)="openShareModal()" class="wa-drawer-action-share-btn full-width" title="Share Profile">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                   </svg>
-                  <span>Share</span>
+                  <span>Share Profile</span>
                 </button>
               </div>
 
-              @if (!sessionMeta()?.is_paid_unlocked && m.direct_chat_enabled !== false) {
-                <button type="button" (click)="openEscalateModal()" class="wa-creator-cta-btn full-width">
+              @if (m.direct_chat_enabled !== false) {
+                <button type="button" (click)="switchThreadMode(sessionMeta()?.chat_mode === 'human_direct' ? 'ai' : 'human_direct'); toggleKnowledgeDrawer()" class="wa-creator-cta-btn full-width">
                   <span>👤</span>
-                  <span>Talk to Real {{ m.display_name || m.name }} &bull; {{ m.direct_chat_price || 25 }} ◈ Vasos</span>
+                  <span>{{ sessionMeta()?.chat_mode === 'human_direct' ? 'Switch to AI Mind' : 'Message Real ' + (m.display_name || m.name) + ' Directly (Free)' }}</span>
                 </button>
               }
 
@@ -749,123 +636,6 @@
         </aside>
       }
     }
-  }
-
-  <!-- ========================================================
-       PAID AI-TO-HUMAN ESCALATION MODAL
-       ======================================================== -->
-  @if (isEscalateModalOpen() && mind(); as m) {
-    <div class="wa-escalate-backdrop" (click)="closeEscalateModal()">
-      <div class="wa-escalate-modal" (click)="$event.stopPropagation()">
-        <div class="wa-escalate-header">
-          <div class="wa-escalate-title-wrap">
-            <span class="wa-escalate-kicker">VIP Direct Human Access</span>
-            <h3>Talk Directly with {{ m.display_name || m.name || m.handle }}</h3>
-          </div>
-          <button type="button" class="wa-escalate-close" (click)="closeEscalateModal()">&times;</button>
-        </div>
-
-        <div class="wa-escalate-body">
-          <div class="wa-escalate-creator-row">
-            @if (m.avatar_url) {
-              <img [src]="m.avatar_url" class="wa-escalate-avatar" [alt]="m.display_name || m.name" />
-            } @else {
-              <div class="wa-escalate-avatar fallback">
-                {{ (m.display_name || m.name || m.handle || 'M').charAt(0).toUpperCase() }}
-              </div>
-            }
-            <div class="wa-escalate-creator-meta">
-              <div class="wa-escalate-name-row">
-                <strong>{{ m.display_name || m.name || m.handle }}</strong>
-                <span class="wa-escalate-verified-pill">👤 Verified Human</span>
-              </div>
-              <span class="wa-escalate-sla">{{ m.direct_chat_sla || 'Replies personally within a few hours' }}</span>
-            </div>
-            <div class="wa-escalate-price-box">
-              <span class="wa-price-amount">{{ m.direct_chat_price || 25 }} ◈ Vasos</span>
-              <span class="wa-price-unit">per session</span>
-            </div>
-          </div>
-
-          <!-- Vasos Token Wallet Status -->
-          <div class="wa-vasos-wallet-banner">
-            <div class="wa-wallet-token-pill">
-              <span class="token-glyph">◈</span>
-              <span class="token-name">Vasos Native Token</span>
-            </div>
-            <div class="wa-wallet-balance-info">
-              <span class="wallet-label">Your Balance:</span>
-              <span class="wallet-amount">◈ Unlimited Vasos</span>
-              <span class="wallet-tier-tag">Beta Active</span>
-            </div>
-          </div>
-
-          <div class="wa-escalate-benefits">
-            <div class="wa-benefit-item">
-              <span class="wa-benefit-icon">✨</span>
-              <div>
-                <strong>Automatic AI Context Handoff Brief</strong>
-                <p>We summarize your AI Mind conversation so {{ m.display_name || m.name }} gets your full context without you repeating yourself.</p>
-              </div>
-            </div>
-            <div class="wa-benefit-item">
-              <span class="wa-benefit-icon">💬</span>
-              <div>
-                <strong>Seamless In-Thread Personal Replies</strong>
-                <p>Stay right inside this thread. {{ m.display_name || m.name }}'s personal replies appear with a Verified Human badge.</p>
-              </div>
-            </div>
-            <div class="wa-benefit-item">
-              <span class="wa-benefit-icon">🔄</span>
-              <div>
-                <strong>Switch Between AI &amp; Human Anytime</strong>
-                <p>Once unlocked, toggle freely between the 24/7 AI Digital Twin and Direct Human mode in this conversation.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="wa-escalate-note-field">
-            <label>Add a priority question or note for {{ m.display_name || m.name }} (Optional)</label>
-            <textarea
-              [(ngModel)]="escalationNoteInput"
-              rows="3"
-              placeholder="e.g., I'd love your personal take on the pricing decision we just discussed..."
-            ></textarea>
-          </div>
-
-          @if (escalateError()) {
-            <div class="wa-escalate-error">{{ escalateError() }}</div>
-          }
-        </div>
-
-        <div class="wa-escalate-footer">
-          <button type="button" class="wa-escalate-cancel-btn" (click)="closeEscalateModal()">
-            Continue with AI Mind
-          </button>
-          <button
-            type="button"
-            class="wa-escalate-confirm-btn"
-            [disabled]="isEscalating()"
-            (click)="confirmHumanEscalation()"
-          >
-            @if (isEscalating()) {
-              <span>Preparing Context Brief &amp; Unlocking...</span>
-            } @else {
-              <span>Unlock Direct Human Chat &bull; {{ m.direct_chat_price || 25 }} ◈ Vasos</span>
-            }
-          </button>
-        </div>
-      </div>
-    </div>
-  }
-
-  <!-- Live Voice Consultation Overlay -->
-  @if (isVoiceCallActive()) {
-    <app-voice-call-overlay
-      [mind]="mind()"
-      (closeCall)="endVoiceCall()"
-      (messageAdded)="onVoiceTurnMessageAdded($event)"
-    ></app-voice-call-overlay>
   }
 
   <!-- Social Media Share Modal -->

@@ -7,10 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#111b21">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <!-- Google Fonts: Plus Jakarta Sans for clean typography -->
+  <!-- Google Fonts: Inter & Plus Jakarta Sans for clean typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script>
     (function() {
@@ -29,14 +29,14 @@
 
   <style>
     /* ========================================================
-       CLEAN, MINIMALIST WHATSAPP-STYLE PRELOADER
+       FIGMA-LEVEL LUXURY BOOT PRELOADER (Virtual Human)
        ======================================================== */
     .app-preloader {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      background-color: #111b21;
+      background: #0f172a radial-gradient(circle at center, rgba(104, 66, 194, 0.16) 0%, rgba(15, 23, 42, 1) 75%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -44,43 +44,78 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       z-index: 99999;
       user-select: none;
+      transition: opacity 0.3s ease;
     }
 
     html.wa-theme-light .app-preloader,
     [data-theme="light"] .app-preloader {
-      background-color: #f0f2f5;
+      background: #f8fafc radial-gradient(circle at center, rgba(104, 66, 194, 0.08) 0%, rgba(248, 250, 252, 1) 75%);
     }
 
     .app-preloader-center {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 24px;
+      gap: 18px;
+    }
+
+    .app-preloader-logo-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #7852e2 0%, #6842c2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 36px rgba(104, 66, 194, 0.42);
+      animation: vhLogoPulse 2.8s ease-in-out infinite;
     }
 
     .app-preloader-icon {
-      width: 52px;
-      height: 52px;
-      color: #00a884;
+      width: 36px;
+      height: 36px;
+      color: #ffffff;
     }
 
-    html.wa-theme-light .app-preloader-icon,
-    [data-theme="light"] .app-preloader-icon {
-      color: #008069;
+    .app-preloader-name {
+      font-size: 21px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.4px;
+      margin-top: 4px;
+    }
+
+    html.wa-theme-light .app-preloader-name,
+    [data-theme="light"] .app-preloader-name {
+      color: #0f172a;
+    }
+
+    .app-preloader-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: #94a3b8;
+      margin-top: -12px;
+      letter-spacing: 0.2px;
+    }
+
+    html.wa-theme-light .app-preloader-sub,
+    [data-theme="light"] .app-preloader-sub {
+      color: #64748b;
     }
 
     .app-preloader-track {
-      width: 280px;
-      height: 3px;
-      background-color: #202c33;
-      border-radius: 3px;
+      width: 200px;
+      height: 4px;
+      background-color: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
       overflow: hidden;
       position: relative;
+      margin-top: 8px;
     }
 
     html.wa-theme-light .app-preloader-track,
     [data-theme="light"] .app-preloader-track {
-      background-color: #e9edef;
+      background-color: rgba(0, 0, 0, 0.06);
     }
 
     .app-preloader-bar {
@@ -88,93 +123,87 @@
       top: 0;
       left: 0;
       height: 100%;
-      width: 35%;
-      background-color: #00a884;
-      border-radius: 3px;
-      animation: waSweep 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-
-    html.wa-theme-light .app-preloader-bar,
-    [data-theme="light"] .app-preloader-bar {
-      background-color: #008069;
-    }
-
-    .app-preloader-name {
-      font-size: 16px;
-      font-weight: 500;
-      color: #e9edef;
-      letter-spacing: 0.2px;
-      margin-top: -10px;
-    }
-
-    html.wa-theme-light .app-preloader-name,
-    [data-theme="light"] .app-preloader-name {
-      color: #111b21;
+      width: 40%;
+      background: linear-gradient(90deg, #7852e2 0%, #a78bfa 100%);
+      border-radius: 999px;
+      animation: vhSweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
 
     .app-preloader-footer {
       position: absolute;
-      bottom: 32px;
+      bottom: 34px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-size: 12px;
-      color: #8696a0;
-      letter-spacing: 0.2px;
+      font-weight: 500;
+      color: #64748b;
+      letter-spacing: 0.3px;
     }
 
     html.wa-theme-light .app-preloader-footer,
     [data-theme="light"] .app-preloader-footer {
-      color: #667781;
+      color: #94a3b8;
     }
 
     .app-preloader-footer svg {
-      width: 13px;
-      height: 13px;
-      color: #8696a0;
+      width: 14px;
+      height: 14px;
+      color: #7852e2;
     }
 
-    html.wa-theme-light .app-preloader-footer svg,
-    [data-theme="light"] .app-preloader-footer svg {
-      color: #667781;
-    }
-
-    @keyframes waSweep {
-      0% {
-        left: -35%;
-        width: 35%;
+    @keyframes vhLogoPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 12px 36px rgba(104, 66, 194, 0.42);
       }
       50% {
-        width: 55%;
+        transform: scale(1.05);
+        box-shadow: 0 16px 44px rgba(120, 82, 226, 0.58);
+      }
+    }
+
+    @keyframes vhSweep {
+      0% {
+        left: -40%;
+        width: 40%;
+      }
+      50% {
+        width: 65%;
       }
       100% {
         left: 100%;
-        width: 35%;
+        width: 40%;
       }
     }
   </style>
 </head>
 <body>
   <app-root>
-    <!-- Simple, sleek WhatsApp-style boot splash -->
+    <!-- Figma-Level Luxury Boot Preloader -->
     <div class="app-preloader">
       <div class="app-preloader-center">
-        <svg class="app-preloader-icon" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.06c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.03 8.03 0 0 1-1.23-4.29c0-4.46 3.63-8.09 8.09-8.09 2.16 0 4.19.84 5.72 2.37 1.53 1.53 2.37 3.56 2.37 5.72 0 4.46-3.63 8.09-8.09 8.09z"/>
-        </svg>
+        <div class="app-preloader-logo-badge">
+          <svg class="app-preloader-icon" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="9.5" r="3.25" fill="#FFFFFF"/>
+            <path d="M7 21.5C7 17.634 10.134 14.5 14 14.5C17.866 14.5 21 17.634 21 21.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M20.5 4.5L21.2 6.3L23 7L21.2 7.7L20.5 9.5L19.8 7.7L18 7L19.8 6.3L20.5 4.5Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+
+        <div class="app-preloader-name">Virtual Human</div>
+        <div class="app-preloader-sub">Sovereign AI Companions</div>
 
         <div class="app-preloader-track">
           <div class="app-preloader-bar"></div>
         </div>
-
-        <div class="app-preloader-name">Virtual Human</div>
       </div>
 
       <div class="app-preloader-footer">
         <svg viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
         </svg>
-        <span>Private &amp; Secure</span>
+        <span>100% Free &amp; Private • Sovereign AI</span>
       </div>
     </div>
   </app-root>

@@ -8,7 +8,21 @@
     <!-- Studio Header -->
     <header class="studio-header">
       <div class="header-left">
-        <h1>My AI Profile</h1>
+        <div class="badge-row">
+          @if (isPublished()) {
+            <span class="published-badge">● Published Live</span>
+          } @else {
+            <span class="draft-badge">○ Draft Profile</span>
+          }
+        </div>
+        <div class="title-with-back">
+          <a routerLink="/dashboard/characters" class="studio-back-link" title="Back to Chats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </a>
+          <h1>My Mind</h1>
+        </div>
         <p class="subtitle">
           Create and train your personal AI to share your knowledge and answer questions.
         </p>
@@ -19,6 +33,12 @@
           <a [routerLink]="['/minds/@' + handle()]" target="_blank" class="view-public-btn">
             View Public Profile ↗
           </a>
+        }
+
+        @if (handle()) {
+          <button type="button" class="preview-btn" (click)="openShareModal()">
+            Share 🔗
+          </button>
         }
 
         <button class="save-btn" (click)="saveMindProfile()" [disabled]="isSaving()">
@@ -42,945 +62,560 @@
       </div>
     }
 
-    <!-- Live Social Share Banner -->
-    @if (handle()) {
-      <div class="mind-share-banner">
-        <div class="share-banner-left">
-          <div class="share-badge-icon">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-            </svg>
+
+
+    <!-- Clean 3-Tab Architecture -->
+    <nav class="studio-tabs-nav">
+      <button 
+        type="button" 
+        class="tab-btn" 
+        [class.active]="activeStudioTab() === 'profile'" 
+        (click)="setStudioTab('profile')"
+      >
+        <span class="tab-icon">👤</span>
+        <span>Profile &amp; Identity</span>
+      </button>
+
+      <button 
+        type="button" 
+        class="tab-btn" 
+        [class.active]="activeStudioTab() === 'knowledge'" 
+        (click)="setStudioTab('knowledge')"
+      >
+        <span class="tab-icon">📚</span>
+        <span>Knowledge Base</span>
+        @if (sources().length > 0) {
+          <span class="tab-count-badge">{{ sources().length }}</span>
+        }
+      </button>
+
+      <button 
+        type="button" 
+        class="tab-btn" 
+        [class.active]="activeStudioTab() === 'inbox'" 
+        (click)="setStudioTab('inbox')"
+      >
+        <span class="tab-icon">💬</span>
+        <span>Questions &amp; Inbox</span>
+        @if (audienceQuestions().length > 0) {
+          <span class="tab-count-badge">{{ audienceQuestions().length }}</span>
+        }
+      </button>
+    </nav>
+
+    <!-- ========================================================
+         TAB 1: PROFILE & IDENTITY (Core Identity)
+         ======================================================== -->
+    @if (activeStudioTab() === 'profile') {
+      <div class="studio-single-tab-card">
+        <section class="card profile-card">
+          <div class="card-header">
+            <h2>Profile &amp; Identity</h2>
+            <p>The name, bio, and identity people see when consulting with your AI.</p>
           </div>
-          <div class="share-banner-text">
-            <span class="share-banner-title">Your Public AI Profile is Live</span>
-            <span class="share-banner-url">{{ getShareUrl() }}</span>
-          </div>
-        </div>
-        <div class="share-banner-actions">
-          <button type="button" class="btn-banner-share" (click)="openShareModal()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-            </svg>
-            <span>Share on Social Media</span>
-          </button>
-        </div>
-      </div>
-    }
 
-    <!-- Main Studio Grid: Clean 2-Column Experience -->
-    <div class="studio-grid">
-      <!-- Left Column: 7 Essential Fields (Zero Cognitive Overload) -->
-      <section class="card profile-card">
-        <div class="card-header">
-          <h2>1. Profile &amp; Name</h2>
-          <p>The name and bio people see when chatting with your AI.</p>
-        </div>
-
-        <!-- Field 1: Display Name -->
-        <div class="form-group">
-          <label>1. Display Name *</label>
-          <input type="text" [(ngModel)]="displayName" placeholder="e.g. Albert Einstein or Jane Doe" class="input-text" />
-        </div>
-
-        <!-- Field 2: Claim Handle -->
-        <div class="form-group">
-          <label>2. Unique Handle (&#64;handle) *</label>
-          <div class="handle-input-wrap">
-            <span class="handle-at">&#64;</span>
-            <input type="text" [(ngModel)]="handle" placeholder="unique_handle" class="input-text handle-input" />
-          </div>
-          <span class="hint">Your permanent social link: /minds/&#64;{{ handle() || 'your_handle' }}</span>
-        </div>
-
-        <!-- Field 3: Headline / Bio Tagline -->
-        <div class="form-group">
-          <label>3. Headline / Bio</label>
-          <input type="text" [(ngModel)]="headline" placeholder="e.g., Theoretical Physicist & Systems Thinker" class="input-text" />
-        </div>
-
-        <!-- Field 4: Avatar Photo -->
-        <div class="form-group">
-          <label>4. Profile Avatar</label>
-          <div class="avatar-upload-row">
-            <div class="avatar-preview-disc">
-              @if (avatarUrl()) {
-                <img [src]="avatarUrl()" alt="Avatar Preview" class="avatar-img" />
-              } @else {
-                <span class="avatar-initial">{{ (displayName() || 'M').charAt(0).toUpperCase() }}</span>
-              }
-            </div>
-            <div class="avatar-upload-actions">
-              <label class="upload-avatar-btn" [class.loading]="isUploadingAvatar()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span>{{ isUploadingAvatar() ? 'Uploading...' : 'Upload Photo' }}</span>
-                <input type="file" (change)="onAvatarFileSelected($event)" accept="image/*" hidden [disabled]="isUploadingAvatar()" />
-              </label>
-              <input type="url" [(ngModel)]="avatarUrl" placeholder="Or paste direct image URL (https://...)" class="input-text avatar-url-input" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Field 5: Core Thinking Style & Values -->
-        <div class="form-group">
-          <label>5. Core Thinking Style &amp; Values</label>
-          <textarea
-            [(ngModel)]="philosophyStatement"
-            rows="3"
-            placeholder="Boil things down to fundamental truths. Question premises before jumping to solutions..."
-            class="input-textarea"
-          ></textarea>
-          <span class="hint">How your AI approaches questions and solves problems.</span>
-        </div>
-
-        <!-- Field 6: Voice -->
-        <div class="form-group voice-group">
-          <div class="voice-header-row">
-            <div>
-              <label>6. Voice</label>
-              <p class="voice-sub">Choose a preset voice or upload an audio sample to clone your own voice</p>
+          <div class="form-row two-col">
+            <!-- Display Name -->
+            <div class="form-group">
+              <label>Display Name *</label>
+              <input type="text" [(ngModel)]="displayName" placeholder="e.g. Alex Miller" class="input-text" />
             </div>
 
-            <!-- Segmented Switch: Presets vs Custom Voice -->
-            <div class="voice-mode-tabs" role="tablist">
-              <button
-                type="button"
-                class="voice-tab-btn"
-                [class.active]="activeVoiceTab() === 'preset'"
-                (click)="setVoiceTab('preset')"
-                role="tab"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-                </svg>
-                <span>Curated Presets ({{ presets().length }})</span>
-              </button>
-              <button
-                type="button"
-                class="voice-tab-btn"
-                [class.active]="activeVoiceTab() === 'cloned'"
-                (click)="setVoiceTab('cloned')"
-                role="tab"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                <span>Custom Cloned Voice</span>
-                @if (voiceProvider() === 'cloned') {
-                  <span class="active-dot" title="Active Cloned Voice"></span>
-                }
-              </button>
-            </div>
-          </div>
-
-          <!-- TAB 1: CURATED PRESETS -->
-          @if (activeVoiceTab() === 'preset') {
-            <div class="mind-voice-grid">
-              @for (p of presets(); track p.id) {
-                <div
-                  class="mind-voice-card"
-                  [class.selected]="voiceId() === p.id && voiceProvider() === 'preset'"
-                  (click)="selectVoicePreset(p)"
-                >
-                  <div class="voice-card-header">
-                    <div>
-                      <span class="v-name">{{ p.name }}</span>
-                      <span class="v-meta">{{ p.accent }} • {{ p.gender }}</span>
-                    </div>
-                    <button
-                      type="button"
-                      (click)="previewVoice(p, $event)"
-                      class="v-preview-btn"
-                      [class.playing]="previewPlayingVoiceId() === p.id"
-                      title="Preview voice"
-                    >
-                      @if (previewPlayingVoiceId() === p.id) {
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                          <rect x="6" y="5" width="4" height="14" rx="1" />
-                          <rect x="14" y="5" width="4" height="14" rx="1" />
-                        </svg>
-                      } @else {
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
-                      }
-                    </button>
-                  </div>
-                </div>
-              }
-
-              <!-- Quick Action Card to Clone Custom Voice -->
-              <div
-                class="mind-voice-card custom-add-card"
-                (click)="setVoiceTab('cloned')"
-                title="Upload audio sample or record microphone"
-              >
-                <div class="voice-card-header">
-                  <div>
-                    <span class="v-name">+ Custom Voice</span>
-                    <span class="v-meta">Clone your own voice</span>
-                  </div>
-                  <span class="clone-tag">✨ Clone</span>
-                </div>
+            <!-- Claim Handle -->
+            <div class="form-group">
+              <label>Handle (&#64;handle) *</label>
+              <div class="handle-input-wrap">
+                <span class="handle-at">&#64;</span>
+                <input type="text" [(ngModel)]="handle" placeholder="alex" class="input-text handle-input" />
               </div>
             </div>
-          }
+          </div>
 
-          <!-- TAB 2: CUSTOM / CLONED VOICE STUDIO -->
-          @if (activeVoiceTab() === 'cloned') {
-            <div class="mind-custom-voice-studio">
-              @if (voiceProvider() === 'cloned' && voiceId() && !isReplacingVoice()) {
-                <div class="mind-active-cloned-card">
-                  <div class="cloned-card-header">
-                    <div class="cloned-badge-group">
-                      <span class="cloned-badge">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                        </svg>
-                        Digital Twin Voice Connected
-                      </span>
-                      <span class="cloned-id-label">ID: {{ voiceId() }}</span>
-                    </div>
-                    <div class="cloned-actions-row">
-                      <button
-                        type="button"
-                        class="btn-subtle-sm"
-                        (click)="isReplacingVoice.set(true)"
-                        title="Upload a new sample or record again"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        <span>Re-clone Voice</span>
-                      </button>
-                      <button
-                        type="button"
-                        class="btn-subtle-sm danger"
-                        (click)="clearCustomVoice()"
-                        title="Discard custom voice and switch to presets"
-                      >
-                        <span>Remove</span>
-                      </button>
-                    </div>
-                  </div>
+          <!-- Headline / Bio Tagline -->
+          <div class="form-group">
+            <label>Headline / Tagline</label>
+            <input type="text" [(ngModel)]="headline" placeholder="e.g. Founder, Researcher, or Thinker" class="input-text" />
+          </div>
 
-                  <div class="cloned-playback-box">
-                    <div class="playback-info">
-                      <span class="playback-title">Active Vocal Persona</span>
-                      <span class="playback-sub">
-                        @if (voiceSampleUrl()) {
-                          Your audio sample is calibrated for audio responses
-                        } @else {
-                          Acoustic resonance profile calibrated
-                        }
-                      </span>
-                    </div>
-
-                    <div class="playback-buttons">
-                      @if (voiceSampleUrl()) {
-                        <button
-                          type="button"
-                          class="btn-play-sample"
-                          [class.playing]="isPlayingCustomSample()"
-                          (click)="playCustomVoiceSample()"
-                        >
-                          @if (isPlayingCustomSample()) {
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                              <rect x="6" y="5" width="4" height="14" rx="1" />
-                              <rect x="14" y="5" width="4" height="14" rx="1" />
-                            </svg>
-                            <span>Pause Sample</span>
-                          } @else {
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                              <path d="M8 5v14l11-7z" />
-                            </svg>
-                            <span>Play Sample Audio</span>
-                          }
-                        </button>
-                      }
-
-                      <button
-                        type="button"
-                        class="btn-preview-tts"
-                        [class.loading]="isPreviewingCustomTts()"
-                        (click)="previewCustomVoiceTts()"
-                      >
-                        @if (isPreviewingCustomTts()) {
-                          <span class="spinner-sm"></span>
-                          <span>Speaking...</span>
-                        } @else {
-                          <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-                          </svg>
-                          <span>Test Speech Synthesis</span>
-                        }
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              } @else {
-                <div class="mind-clone-input-panel">
-                  <p class="mind-clone-instructions">
-                    Provide a 5–30 second recording of your voice. Our acoustics engine will clone your tone, cadence, and vocal presence for your Digital Twin.
-                  </p>
-
-                  <div class="mind-clone-methods-grid">
-                    <div class="mind-clone-method-card">
-                      <div class="method-header">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                        </svg>
-                        <span class="method-title">Upload Audio File</span>
-                      </div>
-                      <p class="method-sub">Audio file (.mp3, .wav, .m4a, .webm, up to 25MB)</p>
-
-                      <label class="file-dropzone" [class.disabled]="isCloningVoice() || isRecordingVoiceSample()">
-                        <input
-                          type="file"
-                          accept="audio/*,.mp3,.wav,.m4a,.webm,.ogg"
-                          (change)="onVoiceSampleUpload($event)"
-                          [disabled]="isCloningVoice() || isRecordingVoiceSample()"
-                          hidden
-                        />
-                        <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-                        </svg>
-                        <span class="dropzone-text">
-                          @if (customVoiceFileName()) {
-                            Selected: <strong>{{ customVoiceFileName() }}</strong>
-                          } @else {
-                            Click to browse or drop audio sample
-                          }
-                        </span>
-                        <span class="dropzone-hint">MP3, WAV, M4A, WEBM • Max 25 MB</span>
-                      </label>
-                    </div>
-
-                    <div class="mind-clone-method-card">
-                      <div class="method-header">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-                        </svg>
-                        <span class="method-title">Record Voice Now</span>
-                      </div>
-                      <p class="method-sub">Speak naturally into your microphone for 5 to 30 seconds</p>
-
-                      <div class="mic-record-box">
-                        @if (!isRecordingVoiceSample()) {
-                          <button
-                            type="button"
-                            class="btn-start-record"
-                            (click)="startRecordingVoiceSample()"
-                            [disabled]="isCloningVoice()"
-                          >
-                            <div class="mic-circle">
-                              <svg viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-                                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
-                              </svg>
-                            </div>
-                            <div class="record-meta">
-                              <span class="record-title">Start Recording</span>
-                              <span class="record-hint">Click and speak a sentence</span>
-                            </div>
-                          </button>
-                        } @else {
-                          <div class="recording-active-view">
-                            <div class="recording-pulse-indicator">
-                              <span class="pulse-dot"></span>
-                              <span class="rec-label">Recording: {{ formatRecordingTime(recordingDuration()) }} / 0:30</span>
-                            </div>
-
-                            <div class="waveform-anim">
-                              <span></span><span></span><span></span><span></span><span></span>
-                              <span></span><span></span><span></span><span></span><span></span>
-                            </div>
-
-                            <div class="recording-actions">
-                              <button
-                                type="button"
-                                class="btn-stop-record"
-                                (click)="stopRecordingVoiceSample()"
-                              >
-                                <svg viewBox="0 0 24 24" fill="currentColor">
-                                  <rect x="6" y="6" width="12" height="12" rx="2" />
-                                </svg>
-                                <span>Stop &amp; Clone Voice</span>
-                              </button>
-                              <button
-                                type="button"
-                                class="btn-cancel-record"
-                                (click)="cancelRecordingVoiceSample()"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    </div>
-                  </div>
-
-                  @if (isReplacingVoice()) {
-                    <div class="cancel-replace-row">
-                      <button type="button" class="btn-text" (click)="isReplacingVoice.set(false)">
-                        ← Keep current custom voice
-                      </button>
-                    </div>
+          <!-- Avatar Photo -->
+          <div class="form-group">
+            <label>Profile Avatar</label>
+            <div class="avatar-upload-row">
+              <div class="avatar-preview-disc">
+                @if (avatarUrl()) {
+                  <img [src]="avatarUrl()" alt="Avatar Preview" class="avatar-img" />
+                } @else {
+                  <span class="avatar-initial">{{ (displayName() || 'M').charAt(0).toUpperCase() }}</span>
+                }
+              </div>
+              <div class="avatar-upload-actions">
+                <div class="avatar-btn-group">
+                  <label class="upload-avatar-btn" [class.loading]="isUploadingAvatar()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span>{{ isUploadingAvatar() ? 'Uploading...' : (avatarUrl() ? 'Change Photo' : 'Upload Photo') }}</span>
+                    <input type="file" (change)="onAvatarFileSelected($event)" accept="image/*" hidden [disabled]="isUploadingAvatar()" />
+                  </label>
+                  @if (avatarUrl()) {
+                    <button type="button" class="btn-remove-avatar" (click)="avatarUrl.set('')" title="Remove photo">
+                      Remove
+                    </button>
                   }
                 </div>
-              }
-
-              <!-- Status Feedback Alerts -->
-              @if (isCloningVoice()) {
-                <div class="clone-status-banner loading">
-                  <span class="spinner-sm"></span>
-                  <div class="banner-text">
-                    <span class="banner-title">Setting Up Voice...</span>
-                    <span class="banner-sub">Analyzing speech sample to create your custom voice.</span>
-                  </div>
-                </div>
-              }
-
-              @if (cloneSuccess()) {
-                <div class="clone-status-banner success">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                  </svg>
-                  <div class="banner-text">
-                    <span class="banner-title">{{ cloneSuccess() }}</span>
-                  </div>
-                </div>
-              }
-
-              @if (cloneError()) {
-                <div class="clone-status-banner error">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-                  </svg>
-                  <div class="banner-text">
-                    <span class="banner-title">Voice Setup Failed</span>
-                    <span class="banner-sub">{{ cloneError() }}</span>
-                  </div>
-                </div>
-              }
+                <span class="avatar-hint-text">Supported: JPG, PNG, GIF or WebP (max 10MB)</span>
+              </div>
             </div>
-          }
-        </div>
-
-        <!-- Field 7: Publish to Commons Toggle -->
-        <div class="publish-switch-box">
-          <label class="switch-wrap">
-            <input type="checkbox" [(ngModel)]="isPublished" />
-            <span class="slider"></span>
-          </label>
-          <div class="switch-meta">
-            <span class="switch-title">7. Make Public in Directory</span>
-            <span class="switch-desc">Allow others to find and chat with your AI twin using your public link.</span>
           </div>
-        </div>
 
-        <!-- Field 8: Paid AI-to-Human Direct Escalation Settings -->
-        <div class="human-access-settings-box">
-          <div class="human-access-top">
+          <!-- Publish to Directory Toggle -->
+          <div class="publish-switch-box">
             <label class="switch-wrap">
-              <input type="checkbox" [(ngModel)]="directChatEnabled" />
+              <input type="checkbox" [(ngModel)]="isPublished" />
               <span class="slider"></span>
             </label>
             <div class="switch-meta">
-              <span class="switch-title">8. Paid Direct Chat with You</span>
-              <span class="switch-desc">Let people pay to message the real you directly in this chat.</span>
+              <span class="switch-title">Make Public in Directory</span>
+              <span class="switch-desc">Allow others to find and chat with your AI twin using your public link.</span>
             </div>
           </div>
 
-          @if (directChatEnabled()) {
-            <div class="human-access-grid">
-              <div class="form-group">
-                <label>Per-Session Unlock Fee (◈ Vasos)</label>
-                <div class="price-input-wrap">
-                  <span class="currency-prefix">◈</span>
-                  <input type="number" min="1" step="1" [(ngModel)]="directChatPrice" class="input-text price-input" />
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Response Expectation / SLA</label>
-                <input
-                  type="text"
-                  [(ngModel)]="directChatSla"
-                  placeholder="Replies personally within a few hours"
-                  class="input-text"
-                />
-              </div>
-            </div>
-          }
-        </div>
-
-        <!-- Optional Collapsed Advanced Options (Zero Cognitive Load) -->
-        <div class="advanced-accordion">
-          <button type="button" class="btn-toggle-advanced" (click)="showAdvancedDetails.set(!showAdvancedDetails())">
-            <span>⚙️ Optional Details (Website, Frameworks & Tags)</span>
-            <span class="arrow">{{ showAdvancedDetails() ? '▲' : '▼' }}</span>
-          </button>
-
-          @if (showAdvancedDetails()) {
-            <div class="advanced-fields-box">
-              <div class="form-group">
-                <label>Website or Blog Link</label>
-                <input type="url" [(ngModel)]="websiteUrl" placeholder="https://example.com" class="input-text" />
-              </div>
-
-              <div class="form-group">
-                <label>Decision Frameworks (Optional)</label>
-                <div class="chip-list">
-                  @for (f of decisionFrameworks(); track $index) {
-                    <span class="chip">
-                      {{ f }}
-                      <button type="button" (click)="removeFramework($index)">&times;</button>
-                    </span>
-                  }
-                </div>
-                <div class="add-chip-row">
-                  <input
-                    type="text"
-                    [(ngModel)]="newFrameworkInput"
-                    placeholder="e.g. First Principles Reasoning"
-                    (keydown.enter)="$event.preventDefault(); addFramework()"
-                    class="input-text"
-                  />
-                  <button type="button" (click)="addFramework()" class="add-chip-btn">+ Add</button>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label>Topic Tags (Optional)</label>
-                <div class="chip-list">
-                  @for (t of tags(); track $index) {
-                    <span class="chip tag-chip">
-                      #{{ t }}
-                      <button type="button" (click)="removeTag($index)">&times;</button>
-                    </span>
-                  }
-                </div>
-                <div class="add-chip-row">
-                  <input
-                    type="text"
-                    [(ngModel)]="newTagInput"
-                    placeholder="e.g. Physics, Engineering"
-                    (keydown.enter)="$event.preventDefault(); addTag()"
-                    class="input-text"
-                  />
-                  <button type="button" (click)="addTag()" class="add-chip-btn">+ Tag</button>
-                </div>
-              </div>
-            </div>
-          }
-        </div>
-      </section>
-
-      <!-- Right Column: Knowledge Base & Grounding Center -->
-      <section class="card training-card">
-        <div class="card-header">
-          <h2>2. Teach Your AI Knowledge</h2>
-          <p>Add articles, documents, or websites so your AI knows your work and can answer accurately.</p>
-        </div>
-
-        <!-- Ingestion Tabs -->
-        <div class="ingest-tabs">
-          <button
-            class="tab-btn"
-            [class.active]="activeIngestTab() === 'interview'"
-            (click)="activeIngestTab.set('interview')"
-          >
-            🎙️ Interview Me (Quick Train)
-          </button>
-          <button
-            class="tab-btn"
-            [class.active]="activeIngestTab() === 'upload'"
-            (click)="activeIngestTab.set('upload')"
-          >
-            Upload File (.pdf, .txt, .md)
-          </button>
-          <button
-            class="tab-btn"
-            [class.active]="activeIngestTab() === 'url'"
-            (click)="activeIngestTab.set('url')"
-          >
-            Link Website / Blog
-          </button>
-          <button
-            class="tab-btn"
-            [class.active]="activeIngestTab() === 'text'"
-            (click)="activeIngestTab.set('text')"
-          >
-            Direct Text Note
-          </button>
-        </div>
-
-        @if (ingestSuccess()) {
-          <div class="alert alert-success">{{ ingestSuccess() }}</div>
-        }
-        @if (ingestError()) {
-          <div class="alert alert-error">{{ ingestError() }}</div>
-        }
-
-        <!-- Feature #2: Tab 0 - Interactive 3-Question Brain Interview -->
-        @if (activeIngestTab() === 'interview') {
-          <div class="interview-ingest-box">
-            <div class="interview-banner">
-              <span class="interview-icon">🎙️</span>
-              <div>
-                <strong>Don't have PDFs or essays ready?</strong>
-                <p>Answer 3 quick questions (type or dictate with your voice) and we'll automatically extract your philosophy, frameworks, and knowledge base.</p>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <div class="interview-q-header">
-                <label>Q1. What is your #1 core philosophy or contrarian belief that guides your work?</label>
-                <button type="button" class="dictate-btn" [class.active]="dictatingQuestionIdx() === 1" (click)="toggleDictateQuestion(1)">
-                  {{ dictatingQuestionIdx() === 1 ? '🔴 Listening...' : '🎤 Dictate' }}
-                </button>
-              </div>
-              <textarea
-                [(ngModel)]="interviewQ1"
-                rows="2"
-                placeholder="e.g. Most people optimize for speed before clarity. I believe in eliminating 80% of noise first..."
-                class="input-textarea"
-              ></textarea>
-            </div>
-
-            <div class="form-group">
-              <div class="interview-q-header">
-                <label>Q2. What is your step-by-step mental model for making a hard decision?</label>
-                <button type="button" class="dictate-btn" [class.active]="dictatingQuestionIdx() === 2" (click)="toggleDictateQuestion(2)">
-                  {{ dictatingQuestionIdx() === 2 ? '🔴 Listening...' : '🎤 Dictate' }}
-                </button>
-              </div>
-              <textarea
-                [(ngModel)]="interviewQ2"
-                rows="2"
-                placeholder="e.g. Step 1: Define the worst-case downside. Step 2: Check if the decision is reversible..."
-                class="input-textarea"
-              ></textarea>
-            </div>
-
-            <div class="form-group">
-              <div class="interview-q-header">
-                <label>Q3. What is the most common mistake people make in your field, and your rule to avoid it?</label>
-                <button type="button" class="dictate-btn" [class.active]="dictatingQuestionIdx() === 3" (click)="toggleDictateQuestion(3)">
-                  {{ dictatingQuestionIdx() === 3 ? '🔴 Listening...' : '🎤 Dictate' }}
-                </button>
-              </div>
-              <textarea
-                [(ngModel)]="interviewQ3"
-                rows="2"
-                placeholder="e.g. Beginners chase tactics instead of fundamentals. My rule: master one core channel for 90 days..."
-                class="input-textarea"
-              ></textarea>
-            </div>
-
-            <button class="ingest-submit-btn" (click)="submitBrainInterview()" [disabled]="isIngesting()">
-              @if (isIngesting()) { Extracting & Indexing Your Brain... } @else { ✨ Extract & Train My Mind }
+          <!-- Optional Collapsed Advanced Options -->
+          <div class="advanced-accordion">
+            <button type="button" class="btn-toggle-advanced" (click)="showAdvancedDetails.set(!showAdvancedDetails())">
+              <span>⚙️ Optional Details (Thinking Style, Website &amp; Consultation)</span>
+              <span class="arrow">{{ showAdvancedDetails() ? '▲' : '▼' }}</span>
             </button>
-          </div>
-        }
 
-        <!-- Tab 1: Upload Document -->
-        @if (activeIngestTab() === 'upload') {
-          <div class="upload-ingest-box">
-            <div
-              class="dropzone drop-zone"
-              [class.drag-over]="isDragOver()"
-              (dragover)="onDragOver($event)"
-              (dragleave)="onDragLeave($event)"
-              (drop)="onFileDrop($event)"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="drop-icon" style="width: 40px; height: 40px; max-width: 40px; max-height: 40px;">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-              </svg>
-              <p class="drop-main">Drag and drop documents here, or</p>
-              <label class="drop-browse-btn">
-                Browse Files
-                <input type="file" (change)="onFileSelected($event)" accept=".pdf,.txt,.md" hidden />
-              </label>
-              <span class="drop-sub">Supported formats: PDF, TXT, Markdown (Max 25MB)</span>
-            </div>
-
-            @if (selectedFile()) {
-              <div class="selected-file-row">
-                <div class="file-meta">
-                  <span class="file-name">📄 {{ selectedFile()?.name }}</span>
-                  <span class="file-size">{{ (selectedFile()?.size || 0) / 1024 | number:'1.0-0' }} KB</span>
+            @if (showAdvancedDetails()) {
+              <div class="advanced-fields-box">
+                <div class="form-group">
+                  <label>Thinking Style &amp; Perspective</label>
+                  <textarea
+                    [(ngModel)]="philosophyStatement"
+                    rows="3"
+                    placeholder="How your AI approaches questions and solves problems..."
+                    class="input-textarea"
+                  ></textarea>
                 </div>
-                <div class="form-group" style="margin-top: 8px;">
-                  <input type="text" [(ngModel)]="docTitleInput" placeholder="Knowledge source title (optional)" class="input-text" />
+
+                <div class="form-group">
+                  <label>Website or Blog Link</label>
+                  <input type="url" [(ngModel)]="websiteUrl" placeholder="https://example.com" class="input-text" />
                 </div>
-                <button class="ingest-submit-btn" (click)="submitFile()" [disabled]="isIngesting()">
-                  @if (isIngesting()) { Indexing Knowledge... } @else { Index Document }
-                </button>
-              </div>
-            }
-          </div>
-        }
 
-        <!-- Tab 2: Link Website -->
-        @if (activeIngestTab() === 'url') {
-          <div class="url-ingest-box">
-            <div class="form-group">
-              <label>Article or Website URL *</label>
-              <input type="url" [(ngModel)]="urlInput" placeholder="https://myblog.com/essays/deep-work" class="input-text" />
-            </div>
-            <div class="form-group">
-              <label>Custom Source Title (Optional)</label>
-              <input type="text" [(ngModel)]="urlTitleInput" placeholder="e.g. Deep Work Manifesto" class="input-text" />
-            </div>
-            <button class="ingest-submit-btn" (click)="submitUrl()" [disabled]="isIngesting() || !urlInput()">
-              @if (isIngesting()) { Scraping & Chunking... } @else { Scrape & Index Knowledge }
-            </button>
-          </div>
-        }
-
-        <!-- Tab 3: Direct Text Note -->
-        @if (activeIngestTab() === 'text') {
-          <div class="text-ingest-box">
-            <div class="form-group">
-              <label>Note Title *</label>
-              <input type="text" [(ngModel)]="manualTextTitle" placeholder="e.g. 5 Rules for Decision Making" class="input-text" />
-            </div>
-            <div class="form-group">
-              <label>Doctrine Content *</label>
-              <textarea
-                [(ngModel)]="manualTextContent"
-                rows="4"
-                placeholder="Rule 1: Always verify assumptions before acting..."
-                class="input-textarea"
-              ></textarea>
-            </div>
-            <button class="ingest-submit-btn" (click)="submitText()" [disabled]="isIngesting() || !manualTextContent()">
-              @if (isIngesting()) { Saving & Indexing... } @else { Save & Index Doctrine }
-            </button>
-          </div>
-        }
-
-        <!-- Active Sources Table -->
-        <div class="sources-section">
-          <h3>Indexed Knowledge Sources ({{ sources().length }})</h3>
-          @if (sources().length === 0) {
-            <p class="empty-sources">No knowledge sources indexed yet. Use "🎙️ Interview Me" or upload a document above to ground your AI Mind.</p>
-          } @else {
-            <div class="sources-list">
-              @for (src of sources(); track src.id) {
-                <div class="source-item">
-                  <div class="source-info">
-                    <span class="source-type-pill">{{ src.source_type }}</span>
-                    <span class="source-title" [title]="src.title">{{ src.title }}</span>
-                  </div>
-                  <div class="source-meta">
-                    <span class="chunk-badge">{{ src.chunk_count || 0 }} chunks</span>
-                    <span class="status-badge" [class.indexed]="src.status === 'indexed'" [class.processing]="src.status === 'processing'" [class.failed]="src.status === 'failed'">
-                      {{ src.status }}
-                    </span>
-                    <button class="delete-source-btn" (click)="onDeleteSource(src)" title="Delete Source">&times;</button>
-                  </div>
-                </div>
-              }
-            </div>
-          }
-        </div>
-
-        <!-- Feature #3: Audience Questions & Knowledge Gaps (1-Click Teach My Mind) -->
-        <div class="sources-section audience-qa-section">
-          <div class="qa-section-header">
-            <div>
-              <h3>💬 Audience Questions & Knowledge Gaps</h3>
-              <p class="qa-sub">See real questions visitors asked your AI Mind and teach canonical answers in 1 click.</p>
-            </div>
-            <button
-              type="button"
-              class="btn-teach-custom"
-              (click)="openTeachQuestion('__custom__')"
-            >
-              + Teach Custom Q&A
-            </button>
-          </div>
-
-          @if (activeTeachQuestion() === '__custom__') {
-            <div class="teach-qa-inline-box">
-              <input
-                type="text"
-                [(ngModel)]="customTeachQuestion"
-                placeholder="Visitor question (e.g. How do you evaluate early-stage startups?)"
-                class="input-text"
-              />
-              <textarea
-                [(ngModel)]="teachAnswerInput"
-                rows="3"
-                placeholder="Your canonical answer that your AI Mind should always give..."
-                class="input-textarea"
-              ></textarea>
-              <div class="teach-qa-actions">
-                <button type="button" class="btn-cancel-qa" (click)="cancelTeachQuestion()">Cancel</button>
-                <button
-                  type="button"
-                  class="btn-save-qa"
-                  [disabled]="isTeachingQA() || !customTeachQuestion().trim() || !teachAnswerInput().trim()"
-                  (click)="submitTeachQuestion(customTeachQuestion())"
-                >
-                  {{ isTeachingQA() ? 'Indexing...' : '🎓 Save & Train Mind' }}
-                </button>
-              </div>
-            </div>
-          }
-
-          @if (audienceQuestions().length === 0) {
-            <p class="empty-sources">No visitor questions logged yet. Share your Mind link or click "+ Teach Custom Q&A" to pre-train answers.</p>
-          } @else {
-            <div class="audience-qa-list">
-              @for (item of audienceQuestions(); track item.id) {
-                <div class="audience-qa-card" [class.trained]="item.is_trained">
-                  <div class="qa-top-row">
-                    <span class="qa-question-text">"{{ item.question }}"</span>
-                    @if (item.is_trained) {
-                      <span class="qa-trained-badge">✓ Trained</span>
-                    } @else {
-                      <button type="button" class="btn-teach-mind" (click)="openTeachQuestion(item.question)">
-                        🎓 Teach My Mind
-                      </button>
+                <div class="form-group">
+                  <label>Decision Frameworks (Optional)</label>
+                  <div class="chip-list">
+                    @for (f of decisionFrameworks(); track $index) {
+                      <span class="chip">
+                        {{ f }}
+                        <button type="button" (click)="removeFramework($index)">&times;</button>
+                      </span>
                     }
                   </div>
-                  @if (item.ai_answer) {
-                    <p class="qa-ai-reply"><strong>Mind replied:</strong> {{ item.ai_answer }}</p>
-                  }
+                  <div class="add-chip-row">
+                    <input
+                      type="text"
+                      [(ngModel)]="newFrameworkInput"
+                      placeholder="e.g. First Principles Reasoning"
+                      (keydown.enter)="$event.preventDefault(); addFramework()"
+                      class="input-text"
+                    />
+                    <button type="button" (click)="addFramework()" class="add-chip-btn">+ Add</button>
+                  </div>
+                </div>
 
-                  @if (activeTeachQuestion() === item.question) {
-                    <div class="teach-qa-inline-box">
-                      <textarea
-                        [(ngModel)]="teachAnswerInput"
-                        rows="2"
-                        placeholder="Write your canonical answer to override/ground future replies..."
-                        class="input-textarea"
-                      ></textarea>
-                      <div class="teach-qa-actions">
-                        <button type="button" class="btn-cancel-qa" (click)="cancelTeachQuestion()">Cancel</button>
-                        <button
-                          type="button"
-                          class="btn-save-qa"
-                          [disabled]="isTeachingQA() || !teachAnswerInput().trim()"
-                          (click)="submitTeachQuestion(item.question)"
-                        >
-                          {{ isTeachingQA() ? 'Training...' : '🎓 Save Canonical Answer' }}
-                        </button>
+                <div class="form-group">
+                  <label>Topic Tags (Optional)</label>
+                  <div class="chip-list">
+                    @for (t of tags(); track $index) {
+                      <span class="chip tag-chip">
+                        #{{ t }}
+                        <button type="button" (click)="removeTag($index)">&times;</button>
+                      </span>
+                    }
+                  </div>
+                  <div class="add-chip-row">
+                    <input
+                      type="text"
+                      [(ngModel)]="newTagInput"
+                      placeholder="e.g. Technology, Design"
+                      (keydown.enter)="$event.preventDefault(); addTag()"
+                      class="input-text"
+                    />
+                    <button type="button" (click)="addTag()" class="add-chip-btn">+ Tag</button>
+                  </div>
+                </div>
+
+                <div class="human-access-settings-box">
+                  <div class="human-access-top">
+                    <label class="switch-wrap">
+                      <input type="checkbox" [(ngModel)]="directChatEnabled" />
+                      <span class="slider"></span>
+                    </label>
+                    <div class="switch-meta">
+                      <span class="switch-title">Direct Human Chat</span>
+                      <span class="switch-desc">Let visitors send messages directly to the real you.</span>
+                    </div>
+                  </div>
+
+                  @if (directChatEnabled()) {
+                    <div class="human-access-grid single-col">
+                      <div class="form-group">
+                        <label>Response Expectation</label>
+                        <input
+                          type="text"
+                          [(ngModel)]="directChatSla"
+                          placeholder="Replies personally within a few hours"
+                          class="input-text"
+                        />
+                        <span class="avatar-hint-text">Free direct communication — no fee is charged to visitors.</span>
                       </div>
                     </div>
                   }
                 </div>
-              }
-            </div>
-          }
-        </div>
+              </div>
+            }
+          </div>
 
-        <!-- VIP Paid Direct Inbox (AI-to-Human Handoffs) -->
-        <div class="sources-section vip-inbox-section">
-          <div class="qa-section-header">
-            <div>
-              <h3>👤 VIP Paid Direct Inbox ({{ paidSessions().length }})</h3>
-              <p class="qa-sub">Visitors who unlocked a paid direct conversation with the real you, complete with an AI Context Handoff Brief.</p>
-            </div>
-            <button type="button" class="btn-teach-custom" (click)="refreshPaidSessions()">
-              ↻ Refresh Inbox
+          <div class="card-footer-actions">
+            <button class="save-btn" (click)="saveMindProfile()" [disabled]="isSaving()">
+              @if (isSaving()) {
+                Saving...
+              } @else {
+                Save Changes
+              }
+            </button>
+          </div>
+        </section>
+      </div>
+    }
+
+    <!-- ========================================================
+         TAB 2: KNOWLEDGE BASE (Teaching Your AI)
+         ======================================================== -->
+    @if (activeStudioTab() === 'knowledge') {
+      <div class="studio-single-tab-card">
+        <section class="card training-card">
+          <div class="card-header">
+            <h2>Teach Your AI Knowledge</h2>
+            <p>Add articles, documents, or websites so your AI knows your work and can answer accurately.</p>
+          </div>
+
+          <!-- Ingestion Tabs -->
+          <div class="ingest-tabs">
+            <button
+              class="tab-btn"
+              [class.active]="activeIngestTab() === 'upload'"
+              (click)="activeIngestTab.set('upload')"
+            >
+              📄 Upload File (.pdf, .txt, .md)
+            </button>
+            <button
+              class="tab-btn"
+              [class.active]="activeIngestTab() === 'url'"
+              (click)="activeIngestTab.set('url')"
+            >
+              🔗 Link Website
+            </button>
+            <button
+              class="tab-btn"
+              [class.active]="activeIngestTab() === 'text'"
+              (click)="activeIngestTab.set('text')"
+            >
+              📝 Write Note
+            </button>
+            <button
+              class="tab-btn"
+              [class.active]="activeIngestTab() === 'interview'"
+              (click)="activeIngestTab.set('interview')"
+            >
+              🎙️ Quick Interview
             </button>
           </div>
 
-          @if (paidSessions().length === 0) {
-            <p class="empty-sources">
-              No paid human escalations yet. When a visitor clicks "👤 Talk to Real {{ displayName() || 'You' }} · {{ directChatPrice() || 25 }} ◈ Vasos", their thread and AI Context Brief will appear right here.
-            </p>
-          } @else {
-            <div class="vip-inbox-layout">
-              <!-- Visitor Thread Selector -->
-              <div class="vip-session-tabs">
-                @for (sess of paidSessions(); track sess.id) {
-                  <button
-                    type="button"
-                    class="vip-session-tab"
-                    [class.active]="activePaidSessionId() === sess.id"
-                    (click)="selectPaidSession(sess.id)"
-                  >
-                    <div class="vip-tab-top">
-                      <strong>{{ sess.visitor_name }}</strong>
-                      <span class="vip-paid-pill">{{ sess.paid_amount || directChatPrice() }} ◈ Vasos</span>
-                    </div>
-                    <div class="vip-tab-sub">
-                      <span>{{ sess.chat_mode === 'human_direct' ? '🟢 Human Direct' : '🧠 AI Mode' }}</span>
-                      @if (sess.unread_for_creator > 0) {
-                        <span class="vip-unread-badge">{{ sess.unread_for_creator }} new</span>
-                      }
-                    </div>
-                  </button>
-                }
+          @if (ingestSuccess()) {
+            <div class="alert alert-success">{{ ingestSuccess() }}</div>
+          }
+          @if (ingestError()) {
+            <div class="alert alert-error">{{ ingestError() }}</div>
+          }
+
+          <!-- Method 1: Upload Document -->
+          @if (activeIngestTab() === 'upload') {
+            <div class="upload-ingest-box">
+              <div
+                class="dropzone drop-zone"
+                [class.drag-over]="isDragOver()"
+                (dragover)="onDragOver($event)"
+                (dragleave)="onDragLeave($event)"
+                (drop)="onFileDrop($event)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="drop-icon" style="width: 40px; height: 40px; max-width: 40px; max-height: 40px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </svg>
+                <p class="drop-main">Drag and drop documents here, or</p>
+                <label class="drop-browse-btn">
+                  Browse Files
+                  <input type="file" (change)="onFileSelected($event)" accept=".pdf,.txt,.md" hidden />
+                </label>
+                <span class="drop-sub">Supported formats: PDF, TXT, Markdown (Max 25MB)</span>
               </div>
 
-              <!-- Active Paid Thread & Context Handoff Brief -->
-              @if (getActivePaidSession(); as activeSess) {
-                <div class="vip-thread-panel">
-                  @if (activeSess.handoff_summary) {
-                    <div class="vip-handoff-brief-box">
-                      <span class="vip-brief-label">✨ AI Context Handoff Brief</span>
-                      <p>{{ activeSess.handoff_summary }}</p>
-                    </div>
-                  }
-
-                  <div class="vip-messages-scroll">
-                    @for (m of activeSess.messages; track m.id) {
-                      @if (m.sender_type === 'system') {
-                        <div class="vip-system-msg">{{ m.content }}</div>
-                      } @else {
-                        <div
-                          class="vip-msg-item"
-                          [class.visitor]="m.sender_type === 'user'"
-                          [class.ai]="m.sender_type === 'mind'"
-                          [class.creator]="m.sender_type === 'creator'"
-                        >
-                          <div class="vip-msg-sender">
-                            @if (m.sender_type === 'user') {
-                              <span>👤 {{ activeSess.visitor_name }}</span>
-                            } @else if (m.sender_type === 'creator') {
-                              <span>✅ You (Verified Human)</span>
-                            } @else {
-                              <span>🧠 Your AI Mind</span>
-                            }
-                            <span class="vip-msg-time">{{ m.created_at | date:'shortTime' }}</span>
-                          </div>
-                          <p class="vip-msg-text">{{ m.content }}</p>
-                        </div>
-                      }
-                    }
+              @if (selectedFile()) {
+                <div class="selected-file-row">
+                  <div class="file-meta">
+                    <span class="file-name">📄 {{ selectedFile()?.name }}</span>
+                    <span class="file-size">{{ (selectedFile()?.size || 0) / 1024 | number:'1.0-0' }} KB</span>
                   </div>
-
-                  <div class="vip-reply-composer">
-                    <textarea
-                      [(ngModel)]="creatorReplyInput"
-                      rows="2"
-                      [placeholder]="'Reply personally as ' + (displayName() || 'Verified Human') + ' to ' + activeSess.visitor_name + '...'"
-                      class="input-textarea"
-                    ></textarea>
-                    <button
-                      type="button"
-                      class="vip-send-reply-btn"
-                      [disabled]="isSendingCreatorReply() || !creatorReplyInput().trim()"
-                      (click)="sendCreatorReply(activeSess)"
-                    >
-                      {{ isSendingCreatorReply() ? 'Sending...' : '👤 Send Verified Human Reply' }}
-                    </button>
+                  <div class="form-group" style="margin-top: 8px;">
+                    <input type="text" [(ngModel)]="docTitleInput" placeholder="Source title (optional)" class="input-text" />
                   </div>
+                  <button class="ingest-submit-btn" (click)="submitFile()" [disabled]="isIngesting()">
+                    @if (isIngesting()) { Indexing Knowledge... } @else { Index Document }
+                  </button>
                 </div>
               }
             </div>
           }
-        </div>
-      </section>
-    </div>
+
+          <!-- Method 2: Link Website -->
+          @if (activeIngestTab() === 'url') {
+            <div class="url-ingest-box">
+              <div class="form-group">
+                <label>Article or Website URL *</label>
+                <input type="url" [(ngModel)]="urlInput" placeholder="https://myblog.com/essays/deep-work" class="input-text" />
+              </div>
+              <div class="form-group">
+                <label>Source Title (Optional)</label>
+                <input type="text" [(ngModel)]="urlTitleInput" placeholder="e.g. Deep Work Manifesto" class="input-text" />
+              </div>
+              <button class="ingest-submit-btn" (click)="submitUrl()" [disabled]="isIngesting() || !urlInput()">
+                @if (isIngesting()) { Scraping &amp; Indexing... } @else { Index Website }
+              </button>
+            </div>
+          }
+
+          <!-- Method 3: Direct Text Note -->
+          @if (activeIngestTab() === 'text') {
+            <div class="text-ingest-box">
+              <div class="form-group">
+                <label>Note Title *</label>
+                <input type="text" [(ngModel)]="manualTextTitle" placeholder="e.g. 5 Rules for Decision Making" class="input-text" />
+              </div>
+              <div class="form-group">
+                <label>Content *</label>
+                <textarea
+                  [(ngModel)]="manualTextContent"
+                  rows="4"
+                  placeholder="Rule 1: Always verify assumptions before acting..."
+                  class="input-textarea"
+                ></textarea>
+              </div>
+              <button class="ingest-submit-btn" (click)="submitText()" [disabled]="isIngesting() || !manualTextContent()">
+                @if (isIngesting()) { Saving &amp; Indexing... } @else { Save Note }
+              </button>
+            </div>
+          }
+
+          <!-- Method 4: 3-Question Brain Interview -->
+          @if (activeIngestTab() === 'interview') {
+            <div class="interview-ingest-box">
+              <div class="interview-banner">
+                <span class="interview-icon">🎙️</span>
+                <div>
+                  <strong>Quick Brain Interview</strong>
+                  <p>Answer 3 quick questions and we'll automatically extract your philosophy and knowledge base.</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="interview-q-header">
+                  <label>Q1. What is your core philosophy that guides your work?</label>
+                  <button type="button" class="dictate-btn" [class.active]="dictatingQuestionIdx() === 1" (click)="toggleDictateQuestion(1)">
+                    {{ dictatingQuestionIdx() === 1 ? '🔴 Listening...' : '🎤 Dictate' }}
+                  </button>
+                </div>
+                <textarea
+                  [(ngModel)]="interviewQ1"
+                  rows="2"
+                  placeholder="e.g. Eliminate noise first before optimizing..."
+                  class="input-textarea"
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <div class="interview-q-header">
+                  <label>Q2. What is your mental model for making hard decisions?</label>
+                  <button type="button" class="dictate-btn" [class.active]="dictatingQuestionIdx() === 2" (click)="toggleDictateQuestion(2)">
+                    {{ dictatingQuestionIdx() === 2 ? '🔴 Listening...' : '🎤 Dictate' }}
+                  </button>
+                </div>
+                <textarea
+                  [(ngModel)]="interviewQ2"
+                  rows="2"
+                  placeholder="e.g. Step 1: Define the downside. Step 2: Test reversibility..."
+                  class="input-textarea"
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <div class="interview-q-header">
+                  <label>Q3. What common mistakes should beginners avoid?</label>
+                  <button type="button" class="dictate-btn" [class.active]="dictatingQuestionIdx() === 3" (click)="toggleDictateQuestion(3)">
+                    {{ dictatingQuestionIdx() === 3 ? '🔴 Listening...' : '🎤 Dictate' }}
+                  </button>
+                </div>
+                <textarea
+                  [(ngModel)]="interviewQ3"
+                  rows="2"
+                  placeholder="e.g. Beginners chase tactics instead of fundamentals..."
+                  class="input-textarea"
+                ></textarea>
+              </div>
+
+              <button class="ingest-submit-btn" (click)="submitBrainInterview()" [disabled]="isIngesting()">
+                @if (isIngesting()) { Indexing Knowledge... } @else { ✨ Train My AI }
+              </button>
+            </div>
+          }
+
+          <!-- Active Sources Table -->
+          <div class="sources-section">
+            <h3>Indexed Knowledge Sources ({{ sources().length }})</h3>
+            @if (sources().length === 0) {
+              <p class="empty-sources">No knowledge sources indexed yet. Upload a document or link a website above to ground your AI.</p>
+            } @else {
+              <div class="sources-list">
+                @for (src of sources(); track src.id) {
+                  <div class="source-item">
+                    <div class="source-info">
+                      <span class="source-type-pill">{{ src.source_type }}</span>
+                      <span class="source-title" [title]="src.title">{{ src.title }}</span>
+                    </div>
+                    <div class="source-meta">
+                      <span class="chunk-badge">{{ src.chunk_count || 0 }} chunks</span>
+                      <span class="status-badge" [class.indexed]="src.status === 'indexed'" [class.processing]="src.status === 'processing'" [class.failed]="src.status === 'failed'">
+                        {{ src.status }}
+                      </span>
+                      <button class="delete-source-btn" (click)="onDeleteSource(src)" title="Delete Source">&times;</button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+    }
+
+    <!-- ========================================================
+         TAB 3: QUESTIONS & INBOX (Interaction Hub)
+         ======================================================== -->
+    @if (activeStudioTab() === 'inbox') {
+      <div class="studio-single-tab-card">
+        <section class="card training-card">
+          <div class="card-header">
+            <h2>Audience Questions &amp; Direct Inbox</h2>
+            <p>See real questions visitors asked your AI, teach canonical answers, and reply to direct messages.</p>
+          </div>
+
+          <!-- Audience Questions & Knowledge Gaps -->
+          <div class="sources-section audience-qa-section">
+            <div class="qa-section-header">
+              <div>
+                <h3>💬 Audience Questions &amp; Knowledge Gaps</h3>
+                <p class="qa-sub">Teach canonical answers to common visitor questions.</p>
+              </div>
+              <button
+                type="button"
+                class="btn-teach-custom"
+                (click)="openTeachQuestion('__custom__')"
+              >
+                + Teach Custom Q&amp;A
+              </button>
+            </div>
+
+            @if (activeTeachQuestion() === '__custom__') {
+              <div class="teach-qa-inline-box">
+                <input
+                  type="text"
+                  [(ngModel)]="customTeachQuestion"
+                  placeholder="Visitor question (e.g. How do you evaluate early-stage startups?)"
+                  class="input-text"
+                />
+                <textarea
+                  [(ngModel)]="teachAnswerInput"
+                  rows="3"
+                  placeholder="Your canonical answer that your AI Mind should always give..."
+                  class="input-textarea"
+                ></textarea>
+                <div class="teach-qa-actions">
+                  <button type="button" class="btn-cancel-qa" (click)="cancelTeachQuestion()">Cancel</button>
+                  <button
+                    type="button"
+                    class="btn-save-qa"
+                    [disabled]="isTeachingQA() || !customTeachQuestion().trim() || !teachAnswerInput().trim()"
+                    (click)="submitTeachQuestion(customTeachQuestion())"
+                  >
+                    {{ isTeachingQA() ? 'Saving...' : '🎓 Save &amp; Train' }}
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (audienceQuestions().length === 0) {
+              <p class="empty-sources">No visitor questions logged yet. Click "+ Teach Custom Q&amp;A" to pre-train answers.</p>
+            } @else {
+              <div class="audience-qa-list">
+                @for (item of audienceQuestions(); track item.id) {
+                  <div class="audience-qa-card" [class.trained]="item.is_trained">
+                    <div class="qa-top-row">
+                      <span class="qa-question-text">"{{ item.question }}"</span>
+                      @if (item.is_trained) {
+                        <span class="qa-trained-badge">✓ Trained</span>
+                      } @else {
+                        <button type="button" class="btn-teach-mind" (click)="openTeachQuestion(item.question)">
+                          🎓 Teach Answer
+                        </button>
+                      }
+                    </div>
+                    @if (item.ai_answer) {
+                      <p class="qa-ai-reply"><strong>AI replied:</strong> {{ item.ai_answer }}</p>
+                    }
+
+                    @if (activeTeachQuestion() === item.question) {
+                      <div class="teach-qa-inline-box">
+                        <textarea
+                          [(ngModel)]="teachAnswerInput"
+                          rows="2"
+                          placeholder="Write your canonical answer..."
+                          class="input-textarea"
+                        ></textarea>
+                        <div class="teach-qa-actions">
+                          <button type="button" class="btn-cancel-qa" (click)="cancelTeachQuestion()">Cancel</button>
+                          <button
+                            type="button"
+                            class="btn-save-qa"
+                            [disabled]="isTeachingQA() || !teachAnswerInput().trim()"
+                            (click)="submitTeachQuestion(item.question)"
+                          >
+                            {{ isTeachingQA() ? 'Training...' : '🎓 Save Answer' }}
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+
+        </section>
+      </div>
+    }
   }
 
   <!-- Test Consultation Preview Modal -->
@@ -990,7 +625,7 @@
         <header class="drawer-header">
           <div class="drawer-meta">
             <h3>Test Consultation with &#64;{{ handle() || 'my_mind' }}</h3>
-            <span class="drawer-sub">Socratic Mentorship & Grounded Preview</span>
+            <span class="drawer-sub">Grounded Preview</span>
           </div>
           <button class="close-drawer-btn" (click)="closePreview()">&times;</button>
         </header>
@@ -1021,7 +656,7 @@
           <input
             type="text"
             [(ngModel)]="previewInput"
-            placeholder="Ask a question or present a problem..."
+            placeholder="Ask a question..."
             (keydown.enter)="$event.preventDefault(); sendPreviewMessage()"
             [disabled]="isPreviewStreaming()"
             class="input-text preview-input"

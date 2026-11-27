@@ -1,19 +1,22 @@
-<div class="wa-auth-screen">
-  <!-- WhatsApp Iconic Top Green Banner -->
-  <div class="wa-auth-top-bar">
-    <div class="wa-auth-brand">
-      <div class="wa-auth-logo">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z" />
+<div class="vh-auth-screen">
+  <!-- Minimalist Top Navigation Bar -->
+  <header class="vh-auth-top-bar">
+    <div class="vh-auth-brand" routerLink="/" title="Virtual Human">
+      <div class="vh-auth-logo">
+        <svg viewBox="0 0 28 28" fill="none" class="vh-logo-svg">
+          <circle cx="14" cy="9.5" r="3.25" fill="#FFFFFF"/>
+          <path d="M7 21.5C7 17.634 10.134 14.5 14 14.5C17.866 14.5 21 17.634 21 21.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M20.5 4.5L21.2 6.3L23 7L21.2 7.7L20.5 9.5L19.8 7.7L18 7L19.8 6.3L20.5 4.5Z" fill="#FFFFFF"/>
         </svg>
       </div>
-      <span class="wa-brand-text">Virtual Human</span>
+      <span class="vh-brand-name">Virtual Human</span>
     </div>
 
     <!-- Theme Toggle -->
     <button 
+      type="button"
       (click)="themeService.toggleTheme()" 
-      class="wa-icon-btn wa-auth-theme-btn" 
+      class="vh-icon-btn vh-auth-theme-btn" 
       [title]="themeService.currentTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
     >
       @if (themeService.currentTheme() === 'dark') {
@@ -27,30 +30,38 @@
         </svg>
       }
     </button>
-  </div>
+  </header>
 
-  <!-- Centered WhatsApp Web Login Card -->
-  <div class="wa-auth-card-wrapper">
-    <div class="wa-auth-card">
-      <div class="wa-card-header">
+  <!-- Centered Figma-Grade Glassmorphism Auth Card -->
+  <main class="vh-auth-card-wrapper">
+    <div class="vh-auth-card">
+      <div class="vh-card-header">
+        <div class="vh-card-logo-disc">
+          <svg viewBox="0 0 28 28" fill="none" class="vh-card-logo-svg">
+            <circle cx="14" cy="9.5" r="3.25" fill="#FFFFFF"/>
+            <path d="M7 21.5C7 17.634 10.134 14.5 14 14.5C17.866 14.5 21 17.634 21 21.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M20.5 4.5L21.2 6.3L23 7L21.2 7.7L20.5 9.5L19.8 7.7L18 7L19.8 6.3L20.5 4.5Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+
         @switch (currentStep) {
           @case ('login') {
-            <h1 class="wa-card-title">Sign in to your account</h1>
-            <p class="wa-card-sub">Chat with your AI companions and manage your AI profile</p>
+            <h1 class="vh-card-title">Sign in to Virtual Human</h1>
+            <p class="vh-card-sub">Access your private AI companions and sovereign digital twin</p>
           }
           @case ('forgot-password') {
-            <h1 class="wa-card-title">Reset your password</h1>
-            <p class="wa-card-sub">Enter your email and we'll send you a 6-digit recovery code</p>
+            <h1 class="vh-card-title">Reset your password</h1>
+            <p class="vh-card-sub">Enter your email and we'll send a 6-digit recovery code</p>
           }
           @case ('reset-password') {
-            <h1 class="wa-card-title">Choose new password</h1>
-            <p class="wa-card-sub">Enter the code sent to <strong>{{ pendingEmail }}</strong> and your new password</p>
+            <h1 class="vh-card-title">Choose new password</h1>
+            <p class="vh-card-sub">Enter the code sent to <strong>{{ pendingEmail }}</strong></p>
           }
         }
       </div>
 
       @if (errorMessage) {
-        <div class="wa-error-alert" role="alert">
+        <div class="vh-alert error" role="alert">
           <svg viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
           </svg>
@@ -59,7 +70,7 @@
       }
 
       @if (successMessage) {
-        <div class="wa-success-alert" role="status">
+        <div class="vh-alert success" role="status">
           <svg viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
           </svg>
@@ -69,177 +80,179 @@
 
       <!-- STEP 1: Standard Credentials Login -->
       @if (currentStep === 'login') {
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmitLogin()" class="wa-auth-form" novalidate>
-          <div class="wa-field-group">
-            <label for="email" class="wa-label">Email Address</label>
-            <div class="wa-input-pill" [class.is-invalid]="email?.invalid && email?.touched">
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmitLogin()" class="vh-auth-form" novalidate>
+          <div class="vh-field-group">
+            <label for="email" class="vh-label">Email Address</label>
+            <div class="vh-input-wrap" [class.is-invalid]="email?.invalid && email?.touched">
               <input 
                 id="email"
                 type="email" 
                 formControlName="email"
                 placeholder="you@example.com"
-                class="wa-input"
+                class="vh-input"
+                autocomplete="email"
               />
             </div>
             @if (email?.invalid && email?.touched) {
-              <span class="wa-error-text">
+              <span class="vh-error-text">
                 @if (email?.errors?.['required']) { <span>Email is required.</span> }
                 @if (email?.errors?.['email']) { <span>Enter a valid email address.</span> }
               </span>
             }
           </div>
 
-          <div class="wa-field-group">
-            <div class="wa-form-row-between">
-              <label for="password" class="wa-label">Password</label>
-              <button type="button" class="wa-btn-text" (click)="switchToForgotPassword()">Forgot password?</button>
+          <div class="vh-field-group">
+            <div class="vh-form-row-between">
+              <label for="password" class="vh-label">Password</label>
+              <button type="button" class="vh-link-btn" (click)="switchToForgotPassword()">Forgot password?</button>
             </div>
-            <div class="wa-input-pill" [class.is-invalid]="password?.invalid && password?.touched">
+            <div class="vh-input-wrap" [class.is-invalid]="password?.invalid && password?.touched">
               <input 
                 id="password"
                 type="password" 
                 formControlName="password"
                 placeholder="••••••••"
-                class="wa-input"
+                class="vh-input"
+                autocomplete="current-password"
               />
             </div>
             @if (password?.invalid && password?.touched) {
-              <span class="wa-error-text">
+              <span class="vh-error-text">
                 @if (password?.errors?.['required']) { <span>Password is required.</span> }
                 @if (password?.errors?.['minlength']) { <span>Minimum 8 characters.</span> }
               </span>
             }
           </div>
 
-          <button type="submit" class="wa-btn-submit" [disabled]="isLoading">
+          <button type="submit" class="vh-btn-submit" [disabled]="isLoading">
             @if (isLoading) {
-              <span class="wa-spinner-sm"></span> Signing in...
+              <span class="vh-spinner-sm"></span> Signing in...
             } @else {
-              Continue
+              Sign In
             }
           </button>
         </form>
 
-        <div class="wa-card-footer">
-          <p>Don't have an account? <a routerLink="/register" class="wa-link">Create an account</a></p>
+        <div class="vh-card-footer">
+          <p>Don't have an account? <a routerLink="/register" class="vh-link">Create an account</a></p>
         </div>
       }
 
-      <!-- STEP 3: Forgot Password Request -->
+      <!-- STEP 2: Forgot Password Request -->
       @if (currentStep === 'forgot-password') {
-        <form [formGroup]="forgotForm" (ngSubmit)="onSubmitForgotPassword()" class="wa-auth-form" novalidate>
-          <div class="wa-field-group">
-            <label for="forgot-email" class="wa-label">Account Email Address</label>
-            <div class="wa-input-pill" [class.is-invalid]="forgotEmail?.invalid && forgotEmail?.touched">
+        <form [formGroup]="forgotForm" (ngSubmit)="onSubmitForgotPassword()" class="vh-auth-form" novalidate>
+          <div class="vh-field-group">
+            <label for="forgot-email" class="vh-label">Account Email Address</label>
+            <div class="vh-input-wrap" [class.is-invalid]="forgotEmail?.invalid && forgotEmail?.touched">
               <input 
                 id="forgot-email"
                 type="email" 
                 formControlName="email"
                 placeholder="you@example.com"
-                class="wa-input"
+                class="vh-input"
                 autofocus
               />
             </div>
             @if (forgotEmail?.invalid && forgotEmail?.touched) {
-              <span class="wa-error-text">
+              <span class="vh-error-text">
                 @if (forgotEmail?.errors?.['required']) { <span>Email is required.</span> }
                 @if (forgotEmail?.errors?.['email']) { <span>Enter a valid email address.</span> }
               </span>
             }
           </div>
 
-          <button type="submit" class="wa-btn-submit" [disabled]="isLoading">
+          <button type="submit" class="vh-btn-submit" [disabled]="isLoading">
             @if (isLoading) {
-              <span class="wa-spinner-sm"></span> Sending code...
+              <span class="vh-spinner-sm"></span> Sending code...
             } @else {
               Send Reset Code
             }
           </button>
 
-          <div class="wa-otp-actions">
-            <button type="button" class="wa-btn-text" (click)="backToLogin()">
+          <div class="vh-sub-actions">
+            <button type="button" class="vh-link-btn" (click)="backToLogin()">
               &larr; Back to sign in
             </button>
           </div>
         </form>
 
-        <div class="wa-card-footer">
-          <p>Don't have an account? <a routerLink="/register" class="wa-link">Create an account</a></p>
+        <div class="vh-card-footer">
+          <p>Don't have an account? <a routerLink="/register" class="vh-link">Create an account</a></p>
         </div>
       }
 
-      <!-- STEP 4: Reset Password (Code + New Password) -->
+      <!-- STEP 3: Reset Password (Code + New Password) -->
       @if (currentStep === 'reset-password') {
-        <form [formGroup]="resetForm" (ngSubmit)="onSubmitResetPassword()" class="wa-auth-form" novalidate>
-          <div class="wa-field-group">
-            <label for="reset-code" class="wa-label">6-Digit Reset Code</label>
-            <div class="wa-input-pill wa-otp-input-pill" [class.is-invalid]="resetCode?.invalid && resetCode?.touched">
+        <form [formGroup]="resetForm" (ngSubmit)="onSubmitResetPassword()" class="vh-auth-form" novalidate>
+          <div class="vh-field-group">
+            <label for="reset-code" class="vh-label">6-Digit Reset Code</label>
+            <div class="vh-input-wrap" [class.is-invalid]="resetCode?.invalid && resetCode?.touched">
               <input 
                 id="reset-code"
                 type="text" 
                 formControlName="code"
                 maxlength="6"
                 placeholder="000000"
-                class="wa-input wa-otp-input"
+                class="vh-input vh-otp-input"
                 autocomplete="one-time-code"
                 autofocus
               />
             </div>
             @if (resetCode?.invalid && resetCode?.touched) {
-              <span class="wa-error-text">Enter the 6-digit reset code sent to your email.</span>
+              <span class="vh-error-text">Enter the 6-digit reset code sent to your email.</span>
             }
           </div>
 
-          <div class="wa-field-group">
-            <label for="reset-new-password" class="wa-label">New Password</label>
-            <div class="wa-input-pill" [class.is-invalid]="resetNewPassword?.invalid && resetNewPassword?.touched">
+          <div class="vh-field-group">
+            <label for="reset-new-password" class="vh-label">New Password</label>
+            <div class="vh-input-wrap" [class.is-invalid]="resetNewPassword?.invalid && resetNewPassword?.touched">
               <input 
                 id="reset-new-password"
                 type="password" 
                 formControlName="newPassword"
                 placeholder="At least 8 characters"
-                class="wa-input"
+                class="vh-input"
               />
             </div>
             @if (resetNewPassword?.invalid && resetNewPassword?.touched) {
-              <span class="wa-error-text">
+              <span class="vh-error-text">
                 @if (resetNewPassword?.errors?.['required']) { <span>New password is required.</span> }
                 @if (resetNewPassword?.errors?.['minlength']) { <span>Password must be at least 8 characters.</span> }
               </span>
             }
           </div>
 
-          <div class="wa-field-group">
-            <label for="reset-confirm-password" class="wa-label">Confirm New Password</label>
-            <div class="wa-input-pill" [class.is-invalid]="(resetConfirmPassword?.invalid || isResetPasswordMismatch) && resetConfirmPassword?.touched">
+          <div class="vh-field-group">
+            <label for="reset-confirm-password" class="vh-label">Confirm New Password</label>
+            <div class="vh-input-wrap" [class.is-invalid]="(resetConfirmPassword?.invalid || isResetPasswordMismatch) && resetConfirmPassword?.touched">
               <input 
                 id="reset-confirm-password"
                 type="password" 
                 formControlName="confirmPassword"
                 placeholder="Repeat new password"
-                class="wa-input"
+                class="vh-input"
               />
             </div>
             @if (resetConfirmPassword?.touched) {
-              <span class="wa-error-text">
+              <span class="vh-error-text">
                 @if (resetConfirmPassword?.errors?.['required']) { <span>Please confirm your password.</span> }
                 @else if (isResetPasswordMismatch) { <span>Passwords do not match.</span> }
               </span>
             }
           </div>
 
-          <button type="submit" class="wa-btn-submit" [disabled]="isLoading">
+          <button type="submit" class="vh-btn-submit" [disabled]="isLoading">
             @if (isLoading) {
-              <span class="wa-spinner-sm"></span> Updating password...
+              <span class="vh-spinner-sm"></span> Updating password...
             } @else {
               Update Password &amp; Sign in
             }
           </button>
 
-          <div class="wa-otp-actions">
+          <div class="vh-sub-actions">
             <button 
               type="button" 
-              class="wa-btn-text" 
+              class="vh-link-btn" 
               (click)="onResendResetCode()" 
               [disabled]="resendCountdown > 0 || isLoading"
             >
@@ -249,25 +262,25 @@
                 Resend code
               }
             </button>
-            <span class="wa-divider">&bull;</span>
-            <button type="button" class="wa-btn-text" (click)="backToLogin()">
+            <span class="vh-bullet">&bull;</span>
+            <button type="button" class="vh-link-btn" (click)="backToLogin()">
               Back to sign in
             </button>
           </div>
         </form>
 
-        <div class="wa-card-footer">
-          <p>Remember your password? <a (click)="backToLogin()" class="wa-link" style="cursor: pointer;">Sign in</a></p>
+        <div class="vh-card-footer">
+          <p>Remember your password? <a (click)="backToLogin()" class="vh-link" style="cursor: pointer;">Sign in</a></p>
         </div>
       }
     </div>
 
     <!-- Security notice -->
-    <div class="wa-auth-notice">
+    <div class="vh-auth-notice">
       <svg viewBox="0 0 20 20" fill="currentColor">
         <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
       </svg>
-      <span>Your personal data and conversations are always private and protected</span>
+      <span>100% Free &bull; Private &amp; Sovereign AI Companions</span>
     </div>
-  </div>
+  </main>
 </div>

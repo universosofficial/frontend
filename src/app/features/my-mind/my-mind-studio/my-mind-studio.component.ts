@@ -4,9 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MindService } from '../../../core/services/mind.service';
 import { UploadService } from '../../../core/services/upload.service';
-import { VoiceService } from '../../../core/services/voice.service';
-import { UserMind, MindSource, AudienceQuestion, PaidHumanSession } from '../../../core/models/mind.model';
-import { VoicePreset } from '../../../core/models/voice.model';
+import { UserMind, MindSource, AudienceQuestion } from '../../../core/models/mind.model';
 
 import { ShareMindModalComponent } from '../../minds/share-mind-modal/share-mind-modal.component';
 
@@ -20,7 +18,6 @@ import { ShareMindModalComponent } from '../../minds/share-mind-modal/share-mind
 export class MyMindStudioComponent implements OnInit, OnDestroy {
   private mindService = inject(MindService);
   private uploadService = inject(UploadService);
-  public voiceService = inject(VoiceService);
   private router = inject(Router);
 
   mind = signal<UserMind | null>(null);
@@ -29,24 +26,12 @@ export class MyMindStudioComponent implements OnInit, OnDestroy {
   isUploadingAvatar = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
   isShareModalOpen = signal<boolean>(false);
+  activeStudioTab = signal<'profile' | 'knowledge' | 'inbox'>('profile');
 
-  // Voice Presence state
-  voiceProvider = signal<'preset' | 'cloned' | 'none'>('preset');
-  voiceId = signal<string>('echo');
-  voiceSampleUrl = signal<string | null>(null);
-  presets = signal<VoicePreset[]>([]);
-  activeVoiceTab = signal<'preset' | 'cloned'>('preset');
-  isCloningVoice = signal<boolean>(false);
-  cloneError = signal<string | null>(null);
-  cloneSuccess = signal<string | null>(null);
-  isRecordingVoiceSample = signal<boolean>(false);
-  recordingDuration = signal<number>(0);
-  private recordingInterval: any = null;
-  isPlayingCustomSample = signal<boolean>(false);
-  isPreviewingCustomTts = signal<boolean>(false);
-  isReplacingVoice = signal<boolean>(false);
-  customVoiceFileName = signal<string | null>(null);
-  previewPlayingVoiceId = signal<string | null>(null);
+  setStudioTab(tab: 'profile' | 'knowledge' | 'inbox'): void {
+    this.activeStudioTab.set(tab);
+  }
+
   successMessage = signal<string | null>(null);
 
   // Profile Details
@@ -60,14 +45,9 @@ export class MyMindStudioComponent implements OnInit, OnDestroy {
   isPublished = signal<boolean>(false);
   showAdvancedDetails = signal<boolean>(false);
 
-  // Paid Direct Human Access Settings & VIP Inbox
+  // Direct Human Access Settings
   directChatEnabled = signal<boolean>(true);
-  directChatPrice = signal<number>(25);
   directChatSla = signal<string>('Replies personally within a few hours');
-  paidSessions = signal<PaidHumanSession[]>([]);
-  activePaidSessionId = signal<number | null>(null);
-  creatorReplyInput = signal<string>('');
-  isSendingCreatorReply = signal<boolean>(false);
 
   // Frameworks & Tags
   decisionFrameworks = signal<string[]>([]);
@@ -113,224 +93,10 @@ export class MyMindStudioComponent implements OnInit, OnDestroy {
   isPreviewStreaming = signal<boolean>(false);
 
   ngOnInit(): void {
-    this.loadPresets();
     this.loadMyMind();
   }
 
-  loadPresets(): void {
-    this.voiceService.getPresets().subscribe({
-      next: (data) => {
-        this.presets.set(data || []);
-      },
-      error: (err) => console.warn('[VOICE] Failed to load presets:', err),
-    });
-  }
-
-  selectVoicePreset(preset: VoicePreset): void {
-    this.voiceId.set(preset.id);
-    this.voiceProvider.set('preset');
-  }
-
-  previewVoice(preset: VoicePreset, event?: Event): void {
-    if (event) event.stopPropagation();
-
-    if (this.voiceService.isAudioPlaying() && this.previewPlayingVoiceId() === preset.id) {
-      this.voiceService.stopAudio();
-      this.previewPlayingVoiceId.set(null);
-      return;
-    }
-
-    this.previewPlayingVoiceId.set(preset.id);
-    this.voiceService.previewVoice(preset.previewText, preset.id).subscribe({
-      next: (res) => {
-        if (res.audioBase64) {
-          this.voiceService.playAudio(res.audioBase64, preset.id).finally(() => {
-            this.previewPlayingVoiceId.set(null);
-          });
-        }
-      },
-      error: () => {
-        this.previewPlayingVoiceId.set(null);
-      },
-    });
-  }
-
-  setVoiceTab(tab: 'preset' | 'cloned'): void {
-    this.activeVoiceTab.set(tab);
-    if (tab === 'preset') {
-      this.voiceProvider.set('preset');
-    } else {
-      if (this.voiceSampleUrl() || (this.voiceId() && !['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer'].includes(this.voiceId()))) {
-        this.voiceProvider.set('cloned');
-      }
-    }
-  }
-
-  onVoiceSampleUpload(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    if (target.files && target.files.length > 0) {
-      const file = target.files[0];
-      this.customVoiceFileName.set(file.name);
-      const mindName = this.displayName() || 'AI Mind';
-
-      this.isCloningVoice.set(true);
-      this.cloneError.set(null);
-      this.cloneSuccess.set(null);
-
-      this.voiceService.cloneVoice(file, mindName).subscribe({
-        next: (res) => {
-          this.isCloningVoice.set(false);
-          this.voiceProvider.set('cloned');
-          this.voiceId.set(res.voiceId);
-          this.voiceSampleUrl.set(res.voiceSampleUrl);
-          this.isReplacingVoice.set(false);
-          this.cloneSuccess.set(`Audio sample "${file.name}" cloned and assigned to your Digital Twin!`);
-          target.value = '';
-        },
-        error: (err) => {
-          this.isCloningVoice.set(false);
-          this.cloneError.set(err.error?.message || 'Failed to clone voice sample.');
-          target.value = '';
-        },
-      });
-    }
-  }
-
-  async startRecordingVoiceSample(): Promise<void> {
-    try {
-      this.cloneError.set(null);
-      this.cloneSuccess.set(null);
-      await this.voiceService.startRecording();
-      this.isRecordingVoiceSample.set(true);
-      this.recordingDuration.set(0);
-
-      if (this.recordingInterval) {
-        clearInterval(this.recordingInterval);
-      }
-      this.recordingInterval = setInterval(() => {
-        this.recordingDuration.update((sec) => sec + 1);
-        if (this.recordingDuration() >= 30) {
-          this.stopRecordingVoiceSample();
-        }
-      }, 1000);
-    } catch (err: any) {
-      this.cloneError.set(err.message || 'Microphone access denied or not available.');
-      this.isRecordingVoiceSample.set(false);
-    }
-  }
-
-  async stopRecordingVoiceSample(): Promise<void> {
-    if (this.recordingInterval) {
-      clearInterval(this.recordingInterval);
-      this.recordingInterval = null;
-    }
-    if (!this.isRecordingVoiceSample()) return;
-    this.isRecordingVoiceSample.set(false);
-    this.isCloningVoice.set(true);
-
-    try {
-      const audioBlob = await this.voiceService.stopRecording();
-      const mindName = this.displayName() || 'AI Mind';
-
-      this.voiceService.cloneVoice(audioBlob, mindName).subscribe({
-        next: (res) => {
-          this.isCloningVoice.set(false);
-          this.voiceProvider.set('cloned');
-          this.voiceId.set(res.voiceId);
-          this.voiceSampleUrl.set(res.voiceSampleUrl);
-          this.isReplacingVoice.set(false);
-          this.cloneSuccess.set('Microphone voice sample cloned and assigned to your Digital Twin!');
-        },
-        error: (err) => {
-          this.isCloningVoice.set(false);
-          this.cloneError.set(err.error?.message || 'Failed to process voice sample.');
-        },
-      });
-    } catch (err: any) {
-      this.isCloningVoice.set(false);
-      this.cloneError.set('Could not finalize recording.');
-    }
-  }
-
-  cancelRecordingVoiceSample(): void {
-    if (this.recordingInterval) {
-      clearInterval(this.recordingInterval);
-      this.recordingInterval = null;
-    }
-    this.voiceService.cancelRecording();
-    this.isRecordingVoiceSample.set(false);
-    this.recordingDuration.set(0);
-  }
-
-  playCustomVoiceSample(): void {
-    const sampleUrl = this.voiceSampleUrl();
-    if (!sampleUrl) return;
-
-    if (this.voiceService.isAudioPlaying() && this.isPlayingCustomSample()) {
-      this.voiceService.stopAudio();
-      this.isPlayingCustomSample.set(false);
-      return;
-    }
-
-    this.isPlayingCustomSample.set(true);
-    this.voiceService.playAudio(sampleUrl, 'mind-custom-sample').finally(() => {
-      this.isPlayingCustomSample.set(false);
-    });
-  }
-
-  previewCustomVoiceTts(): void {
-    const voiceId = this.voiceId();
-    const voiceSampleUrl = this.voiceSampleUrl();
-    const statement = this.philosophyStatement() || `Hello! I am your AI Mind Digital Twin. Welcome to my thought profile.`;
-    if (!voiceId && !voiceSampleUrl) return;
-
-    if (this.voiceService.isAudioPlaying() && this.isPreviewingCustomTts()) {
-      this.voiceService.stopAudio();
-      this.isPreviewingCustomTts.set(false);
-      return;
-    }
-
-    this.isPreviewingCustomTts.set(true);
-    this.voiceService.previewVoice(statement, voiceId || 'cloned_voice', voiceSampleUrl).subscribe({
-      next: (res) => {
-        if (res.audioBase64) {
-          this.voiceService.playAudio(res.audioBase64, voiceId || 'custom-voice').finally(() => {
-            this.isPreviewingCustomTts.set(false);
-          });
-        } else {
-          this.isPreviewingCustomTts.set(false);
-        }
-      },
-      error: () => {
-        this.isPreviewingCustomTts.set(false);
-      },
-    });
-  }
-
-  clearCustomVoice(): void {
-    this.voiceProvider.set('preset');
-    this.voiceId.set('echo');
-    this.voiceSampleUrl.set(null);
-    this.activeVoiceTab.set('preset');
-    this.cloneSuccess.set(null);
-    this.cloneError.set(null);
-    this.isReplacingVoice.set(false);
-    this.customVoiceFileName.set(null);
-  }
-
-  formatRecordingTime(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-  }
-
-  ngOnDestroy(): void {
-    if (this.recordingInterval) {
-      clearInterval(this.recordingInterval);
-      this.recordingInterval = null;
-    }
-    this.voiceService.stopAudio();
-  }
+  ngOnDestroy(): void {}
 
   loadMyMind(): void {
     this.isLoading.set(true);
@@ -348,18 +114,7 @@ export class MyMindStudioComponent implements OnInit, OnDestroy {
         this.tags.set(m.tags || []);
         this.isPublished.set(m.is_published || false);
         this.directChatEnabled.set(m.direct_chat_enabled !== undefined ? Boolean(m.direct_chat_enabled) : true);
-        this.directChatPrice.set(m.direct_chat_price !== undefined ? Number(m.direct_chat_price) : 25);
         this.directChatSla.set(m.direct_chat_sla || 'Replies personally within a few hours');
-        this.paidSessions.set(m.paid_sessions || []);
-        if (m.paid_sessions && m.paid_sessions.length > 0 && !this.activePaidSessionId()) {
-          this.activePaidSessionId.set(m.paid_sessions[0].id);
-        }
-        this.voiceProvider.set((m as any).voice_provider || 'preset');
-        this.voiceId.set((m as any).voice_id || 'echo');
-        this.voiceSampleUrl.set((m as any).voice_sample_url || null);
-        if ((m as any).voice_provider === 'cloned') {
-          this.activeVoiceTab.set('cloned');
-        }
         this.sources.set(m.sources || []);
         this.audienceQuestions.set(m.audience_questions || []);
         this.isLoading.set(false);
@@ -367,48 +122,6 @@ export class MyMindStudioComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.errorMessage.set(err.error?.message || 'Failed to load your AI Mind.');
         this.isLoading.set(false);
-      },
-    });
-  }
-
-  selectPaidSession(sessionId: number): void {
-    this.activePaidSessionId.set(sessionId);
-    this.creatorReplyInput.set('');
-  }
-
-  getActivePaidSession(): PaidHumanSession | null {
-    const id = this.activePaidSessionId();
-    return this.paidSessions().find((s) => s.id === id) || null;
-  }
-
-  refreshPaidSessions(): void {
-    this.mindService.getPaidSessions().subscribe({
-      next: (sessions) => {
-        this.paidSessions.set(sessions || []);
-        if (sessions.length > 0 && !this.activePaidSessionId()) {
-          this.activePaidSessionId.set(sessions[0].id);
-        }
-      },
-      error: () => {},
-    });
-  }
-
-  sendCreatorReply(session: PaidHumanSession): void {
-    const text = this.creatorReplyInput().trim();
-    if (!text || this.isSendingCreatorReply()) return;
-
-    this.isSendingCreatorReply.set(true);
-    this.mindService.replyToPaidSession(session.id, text).subscribe({
-      next: (sessions) => {
-        this.paidSessions.set(sessions || []);
-        this.creatorReplyInput.set('');
-        this.isSendingCreatorReply.set(false);
-        this.successMessage.set(`Verified Human reply sent directly to ${session.visitor_name}'s chat thread!`);
-        setTimeout(() => this.successMessage.set(null), 4000);
-      },
-      error: (err) => {
-        this.isSendingCreatorReply.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to send personal reply.');
       },
     });
   }
@@ -438,11 +151,11 @@ export class MyMindStudioComponent implements OnInit, OnDestroy {
         tags: this.tags(),
         is_published: this.isPublished(),
         direct_chat_enabled: this.directChatEnabled(),
-        direct_chat_price: Number(this.directChatPrice()) || 25,
+        direct_chat_price: 0,
         direct_chat_sla: this.directChatSla().trim() || 'Replies personally within a few hours',
-        voice_provider: this.voiceProvider(),
-        voice_id: this.voiceId(),
-        voice_sample_url: this.voiceSampleUrl(),
+        voice_provider: 'none',
+        voice_id: 'none',
+        voice_sample_url: null,
       })
       .subscribe({
         next: (updated) => {
@@ -450,9 +163,6 @@ export class MyMindStudioComponent implements OnInit, OnDestroy {
           this.sources.set(updated.sources || []);
           if (updated.audience_questions) {
             this.audienceQuestions.set(updated.audience_questions);
-          }
-          if (updated.paid_sessions) {
-            this.paidSessions.set(updated.paid_sessions);
           }
           this.isSaving.set(false);
           this.successMessage.set(
@@ -805,7 +515,7 @@ export class MyMindStudioComponent implements OnInit, OnDestroy {
         next: (res) => {
           this.avatarUrl.set(res.url);
           this.isUploadingAvatar.set(false);
-          this.successMessage.set('Profile image uploaded to Cloudinary successfully!');
+          this.successMessage.set('Profile image updated successfully!');
           setTimeout(() => this.successMessage.set(null), 3000);
         },
         error: (err) => {

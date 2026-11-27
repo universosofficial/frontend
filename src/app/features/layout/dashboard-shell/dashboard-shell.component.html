@@ -1,71 +1,108 @@
 <div class="wa-app" 
   [class.in-chat]="isChatRoute()" 
   [class.in-form]="isFormRoute()"
+  [class.view-chats]="currentNavTab() === 'chats' && !isChatRoute() && !isFormRoute()"
+  [class.view-explore]="currentNavTab() === 'explore' && !isChatRoute()"
+  [class.view-my-mind]="currentNavTab() === 'my-mind' && !isChatRoute()"
+  [class.view-settings]="currentNavTab() === 'settings' && !isChatRoute()"
   [class.mobile-tab-personas]="activeMobileTab() === 'personas'"
   [class.mobile-tab-chats]="activeMobileTab() === 'chats'">
 
   <!-- ========================================================
-       WHATSAPP WEB LEFT SIDEBAR (Chats & Companions)
+       PRIMARY SIDEBAR (Sanctuary Navigation & Companions)
        ======================================================== -->
   <aside class="wa-sidebar">
-    <!-- Minimalist Sanctuary Top Header -->
-    <header class="wa-header">
-      <div class="wa-user-profile" [title]="authService.currentUser()?.email || 'User Profile'" (click)="onNavigateProfile()">
-        <div class="wa-user-avatar">
+    <!-- Figma Premium ChatApp Header (56px) - Node 41:4157 -->
+    <header class="wa-header figma-shell-header">
+      <div class="figma-brand-group" (click)="onNavigateChats()" title="Virtual Human">
+        <div class="figma-brand-logo">
+          <svg viewBox="0 0 28 28" fill="none" class="figma-brand-svg">
+            <defs>
+              <linearGradient id="vhGradShell" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8357FF"/>
+                <stop offset="100%" stop-color="#6035D0"/>
+              </linearGradient>
+            </defs>
+            <rect width="28" height="28" rx="8" fill="url(#vhGradShell)"/>
+            <circle cx="14" cy="9.5" r="3.25" fill="#FFFFFF"/>
+            <path d="M7 21.5C7 17.634 10.134 14.5 14 14.5C17.866 14.5 21 17.634 21 21.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M20.5 4.5L21.2 6.3L23 7L21.2 7.7L20.5 9.5L19.8 7.7L18 7L19.8 6.3L20.5 4.5Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="figma-brand-text">
+          <span class="figma-brand-title">Virtual Human</span>
+        </div>
+      </div>
+
+      <div class="wa-header-actions">
+        <!-- Direct Theme Toggle Switcher -->
+        <button
+          type="button"
+          (click)="themeService.toggleTheme()"
+          class="wa-icon-btn figma-icon-btn"
+          [title]="themeService.currentTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+        >
+          @if (themeService.currentTheme() === 'dark') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          }
+        </button>
+
+        <!-- User Profile Avatar -->
+        <div class="wa-user-avatar figma-user-avatar" [title]="authService.currentUser()?.email || 'User Profile'" (click)="onNavigateProfile()">
           @if (authService.currentUser()?.avatar_url; as avatar) {
             <img [src]="avatar" [alt]="authService.currentUser()?.display_name || 'User'" />
           } @else {
             {{ authService.currentUser()?.display_name?.charAt(0)?.toUpperCase() || authService.currentUser()?.email?.charAt(0)?.toUpperCase() || 'U' }}
           }
         </div>
-        <div class="wa-user-meta">
-          <span class="wa-user-name">{{ authService.currentUser()?.display_name || authService.currentUser()?.email?.split('@')?.[0] || 'User' }}</span>
-          <span class="wa-user-status" title="Virtual Human Native Token • Unlimited Beta Access">
-            <span class="vasos-glyph">◈</span>
-            <span class="vasos-text">Unlimited Vasos</span>
-          </span>
-        </div>
-      </div>
-
-      <div class="wa-header-actions">
-        <!-- Create New Character / Mind Button -->
-        <button 
-          (click)="onNewPersona()" 
-          class="wa-new-chat-btn" 
-          title="Create New AI Companion"
-        >
-          <svg viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
-          </svg>
-          <span>New</span>
-        </button>
-
-        <!-- Interactive Tour Guide Button -->
-        <button 
-          (click)="tourService.startTour(true)" 
-          class="wa-icon-btn wa-tour-btn" 
-          title="Take Interactive Tour"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3m.08 4h.01" />
-          </svg>
-        </button>
-
-        <!-- Settings Cog -->
-        <button 
-          (click)="toggleSettings()" 
-          class="wa-icon-btn" 
-          [class.active]="isSettingsOpen()"
-          title="Settings & Appearance"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-        </button>
       </div>
     </header>
+
+    <!-- Desktop Global Navigation Switcher Strip -->
+    <nav class="wa-desktop-nav-strip">
+      <button 
+        type="button" 
+        class="wa-desktop-nav-tab" 
+        [class.active]="currentNavTab() === 'chats' && !isFormRoute()"
+        (click)="onNavigateChats()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-tab-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+        <span>Chats</span>
+      </button>
+
+      <button 
+        type="button" 
+        class="wa-desktop-nav-tab" 
+        [class.active]="currentNavTab() === 'explore'"
+        (click)="onNavigateExplore()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-tab-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+        <span>Explore Minds</span>
+      </button>
+
+      <button 
+        type="button" 
+        class="wa-desktop-nav-tab" 
+        [class.active]="currentNavTab() === 'my-mind'"
+        (click)="onNavigateMyMind()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-tab-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+        <span>My Mind</span>
+      </button>
+    </nav>
 
     <!-- Search & Filter Bar -->
     <div class="wa-search-section">
@@ -80,7 +117,7 @@
           class="wa-search-input"
         />
         @if (searchQuery()) {
-          <button (click)="searchQuery.set('')" class="wa-clear-btn">&times;</button>
+          <button (click)="searchQuery.set('')" class="wa-clear-btn" title="Clear search">&times;</button>
         }
       </div>
 
@@ -107,25 +144,15 @@
         >
           My Companions
         </button>
-        <button 
-          class="wa-pill wa-pill-minds" 
-          (click)="onNavigateExplore()"
-          title="Explore Public AI Personalities & Experts"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 12px; height: 12px; display: inline-block; vertical-align: -1px; margin-right: 3px;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-          </svg>
-          Explore AIs
-        </button>
       </div>
     </div>
 
-    <!-- WhatsApp Companion / Chat List -->
+    <!-- Companion / Chat List -->
     <div class="wa-chat-list">
       @if (characterService.isLoading() && characterService.characters().length === 0) {
         <div class="wa-list-loading">
           <div class="wa-spinner"></div>
-          <span>Loading chats...</span>
+          <span>Loading conversations...</span>
         </div>
       } @else if (filteredCharacters().length === 0) {
         <div class="wa-list-empty">
@@ -150,16 +177,24 @@
               }
             </div>
 
-            <!-- Chat Item Body: User Chat Name & Last Message -->
+            <!-- Chat Item Body: Name & Snippet -->
             <div class="wa-chat-content">
               <div class="wa-chat-top-row">
-                <span class="wa-chat-title">{{ char.name }}</span>
+                <div class="wa-chat-name-wrap">
+                  <span class="wa-chat-title">{{ char.name }}</span>
+                  @if (char.is_system || char.is_verified) {
+                    <span class="figma-official-badge" title="Official Verified Bot">
+                      <span class="figma-sparkle">✦</span>
+                      <span>Official</span>
+                    </span>
+                  }
+                </div>
                 <div class="wa-chat-meta-right">
                   @if (getLastMessageTime(char)) {
                     <span class="wa-chat-time">{{ getLastMessageTime(char) }}</span>
                   }
                   @if (hasProactiveCheckIn(char, $index)) {
-                    <span class="wa-unread-dot" title="New message"></span>
+                    <span class="wa-unread-dot" title="New insight available"></span>
                   }
                 </div>
               </div>
@@ -177,22 +212,23 @@
   </aside>
 
   <!-- ========================================================
-       WHATSAPP WEB RIGHT MAIN PANE (Routed Content)
+       MAIN CONTENT VIEWPORT (Routed Content)
        ======================================================== -->
   <main class="wa-main">
     <router-outlet></router-outlet>
   </main>
 
   <!-- ========================================================
-       MOBILE BOTTOM NAVIGATION BAR (WhatsApp Mobile Style)
+       MOBILE BOTTOM NAVIGATION BAR (Synced with Active Route)
        ======================================================== -->
-  @if (!isChatRoute() && !isFormRoute()) {
+  @if (!isChatRoute()) {
     <nav class="wa-mobile-nav">
       <!-- Chats Tab -->
       <button 
+        type="button"
         class="wa-mobile-nav-item" 
-        [class.active]="activeMobileTab() === 'chats' && !isSettingsOpen()" 
-        (click)="setMobileTab('chats')"
+        [class.active]="currentNavTab() === 'chats' && !isSettingsOpen()" 
+        (click)="onNavigateChats()"
       >
         <div class="wa-nav-icon-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -205,23 +241,11 @@
         <span class="wa-nav-text">Chats</span>
       </button>
 
-      <!-- Companions Tab -->
-      <button 
-        class="wa-mobile-nav-item" 
-        [class.active]="activeMobileTab() === 'personas' && !isSettingsOpen()" 
-        (click)="setMobileTab('personas')"
-      >
-        <div class="wa-nav-icon-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-        </div>
-        <span class="wa-nav-text">Companions</span>
-      </button>
-
       <!-- Explore Minds Tab -->
       <button 
+        type="button"
         class="wa-mobile-nav-item" 
+        [class.active]="currentNavTab() === 'explore' && !isSettingsOpen()" 
         (click)="onNavigateExplore()"
       >
         <div class="wa-nav-icon-box">
@@ -234,7 +258,9 @@
 
       <!-- My AI Mind Tab -->
       <button 
+        type="button"
         class="wa-mobile-nav-item" 
+        [class.active]="currentNavTab() === 'my-mind' && !isSettingsOpen()" 
         (click)="onNavigateMyMind()"
       >
         <div class="wa-nav-icon-box">
@@ -247,8 +273,9 @@
 
       <!-- Settings Tab -->
       <button 
+        type="button"
         class="wa-mobile-nav-item" 
-        [class.active]="isSettingsOpen()" 
+        [class.active]="(currentNavTab() === 'settings' || isSettingsOpen())" 
         (click)="toggleSettings()"
       >
         <div class="wa-nav-icon-box">
@@ -263,7 +290,7 @@
   }
 
   <!-- ========================================================
-       SETTINGS MODAL / POPOVER (Theme, Account, Sign Out)
+       SETTINGS & ACCOUNT SLIDE-OVER SHEET / MODAL
        ======================================================== -->
   @if (isSettingsOpen()) {
     <div class="wa-modal-backdrop" (click)="closeSettings()">
@@ -275,7 +302,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <h2 class="wa-settings-title">Settings</h2>
+            <h2 class="wa-settings-title">Settings &amp; Profile</h2>
           </div>
           <button (click)="closeSettings()" class="wa-settings-close-btn" title="Close Settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -301,7 +328,7 @@
               <div class="wa-settings-meta-row">
                 <span class="wa-badge wa-badge-teal">Manage Profile &rarr;</span>
                 <span class="wa-settings-token-stat">
-                  ◈ Unlimited Vasos
+                  Beta Explorer Active
                 </span>
               </div>
             </div>
@@ -339,96 +366,9 @@
             </div>
           </div>
 
-          <!-- Section: AI Profile & Companions -->
-          <div class="wa-settings-section">
-            <span class="wa-section-heading">AI Profile &amp; Companions</span>
-
-            <div class="wa-setting-item" (click)="onNavigateMyMind()">
-              <div class="wa-setting-item-left">
-                <div class="wa-setting-icon-wrap wa-icon-teal">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                  </svg>
-                </div>
-                <div class="wa-setting-text">
-                  <span class="wa-setting-label">My AI Twin Profile</span>
-                  <span class="wa-setting-sublabel">Train your personal AI to answer questions using your knowledge</span>
-                </div>
-              </div>
-              <span class="wa-setting-arrow">&rarr;</span>
-            </div>
-
-            <div class="wa-setting-item" (click)="onNavigatePersonas()">
-              <div class="wa-setting-item-left">
-                <div class="wa-setting-icon-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
-                </div>
-                <div class="wa-setting-text">
-                  <span class="wa-setting-label">My Private Companions</span>
-                  <span class="wa-setting-sublabel">Manage your private AI characters (friends, mentors, helpers)</span>
-                </div>
-              </div>
-              <span class="wa-setting-arrow">&rarr;</span>
-            </div>
-
-            <div class="wa-setting-item" (click)="onNavigateExplore()">
-              <div class="wa-setting-item-left">
-                <div class="wa-setting-icon-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                  </svg>
-                </div>
-                <div class="wa-setting-text">
-                  <span class="wa-setting-label">Explore Public AIs</span>
-                  <span class="wa-setting-sublabel">Discover and chat with public AI personalities and thinkers</span>
-                </div>
-              </div>
-              <span class="wa-setting-arrow">&rarr;</span>
-            </div>
-
-            <div class="wa-setting-item" (click)="onNewPersona()">
-              <div class="wa-setting-item-left">
-                <div class="wa-setting-icon-wrap wa-icon-teal">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                  </svg>
-                </div>
-                <div class="wa-setting-text">
-                  <span class="wa-setting-label">Create New AI Companion</span>
-                  <span class="wa-setting-sublabel">Make a custom companion with a unique voice and personality</span>
-                </div>
-              </div>
-              <span class="wa-setting-arrow">&rarr;</span>
-            </div>
-          </div>
-
-          <!-- Section: Virtual Human Native Token Economy -->
-          <div class="wa-settings-section">
-            <span class="wa-section-heading">Virtual Human Token Economy</span>
-
-            <div class="wa-vasos-wallet-card">
-              <div class="wa-wallet-card-header">
-                <div class="wa-wallet-token-badge">
-                  <span class="wallet-glyph">◈</span>
-                  <span class="wallet-code">VASO</span>
-                </div>
-                <span class="wa-wallet-tier-badge">Unlimited Beta</span>
-              </div>
-              <div class="wa-wallet-balance-row">
-                <span class="wa-wallet-balance-num">◈ Unlimited</span>
-                <span class="wa-wallet-token-name">Vasos</span>
-              </div>
-              <p class="wa-wallet-card-desc">
-                Vasos power transactions across Virtual Human — unlocking direct human consultations, 1-on-1 creator access, and knowledge expansions. During Beta, all accounts are granted unlimited tokens.
-              </p>
-            </div>
-          </div>
-
           <!-- Section: Guidance & Tour -->
           <div class="wa-settings-section">
-            <span class="wa-section-heading">Help & Guidance</span>
+            <span class="wa-section-heading">Assistance</span>
 
             <div class="wa-setting-item" (click)="tourService.startTour(true); closeSettings()">
               <div class="wa-setting-item-left">
@@ -439,8 +379,8 @@
                   </svg>
                 </div>
                 <div class="wa-setting-text">
-                  <span class="wa-setting-label">Interactive Tour Guide</span>
-                  <span class="wa-setting-sublabel">Replay the guided onboarding walkthrough</span>
+                  <span class="wa-setting-label">Guided Onboarding Tour</span>
+                  <span class="wa-setting-sublabel">Replay the introductory walkthrough</span>
                 </div>
               </div>
               <span class="wa-setting-arrow">&rarr;</span>
@@ -449,7 +389,7 @@
 
           <!-- Section: Account & Logout -->
           <div class="wa-settings-section">
-            <span class="wa-section-heading">Account</span>
+            <span class="wa-section-heading">Session</span>
 
             <div class="wa-setting-item wa-item-danger" (click)="onLogout()">
               <div class="wa-setting-item-left">
@@ -460,7 +400,7 @@
                 </div>
                 <div class="wa-setting-text">
                   <span class="wa-setting-label wa-label-danger">Sign Out</span>
-                  <span class="wa-setting-sublabel">End current session securely</span>
+                  <span class="wa-setting-sublabel">Safely terminate active session</span>
                 </div>
               </div>
             </div>

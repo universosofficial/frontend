@@ -7,7 +7,6 @@ import { DualParadigmComponent } from './components/dual-paradigm/dual-paradigm.
 import { MindDirectoryPreviewComponent } from './components/mind-directory-preview/mind-directory-preview.component';
 import { IngestionFeatureComponent } from './components/ingestion-feature/ingestion-feature.component';
 import { SocraticDemoComponent } from './components/socratic-demo/socratic-demo.component';
-import { PricingCtaComponent } from './components/pricing-cta/pricing-cta.component';
 import { FooterComponent } from './components/footer/footer.component';
 
 @Component({
@@ -21,7 +20,6 @@ import { FooterComponent } from './components/footer/footer.component';
     MindDirectoryPreviewComponent,
     IngestionFeatureComponent,
     SocraticDemoComponent,
-    PricingCtaComponent,
     FooterComponent,
   ],
   templateUrl: './landing-page.component.html',

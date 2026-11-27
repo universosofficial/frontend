@@ -1,127 +1,205 @@
 /* ==========================================================================
-   LUMINA & HAVEN WARM AMBIENT DESIGN SYSTEM
-   Proprietary, radiant, human-centered UI language for AI Companions & Minds
+   CAKU APPLE-SLEEK DESIGN SYSTEM
+   Figma Source: Pn6fYMVStLnexbO4wgKgTi (node 20:3675)
+   Ultra-Sleek Apple iOS Aesthetic: Frosted Glass, Ambient Radial Glow,
+   Royal Indigo/Purple Accent (#6842C2), Soft Squircle Curves & Floating Docks
    ========================================================================== */
 
-/* Dark Mode Tokens (Default) */
+/* Dark Mode Tokens (Default - Caku Obsidian & Midnight Slate) */
 :root, [data-theme="dark"], .wa-theme-dark {
-  /* Solar Amber & Sunset Coral Core Accents */
-  --wa-teal: #f97316;             /* Solar Amber/Coral Primary */
-  --wa-teal-hover: #ea580c;       /* Deep Ember Hover */
-  --wa-teal-light: #fb923c;       /* Radiant Tangerine Light */
-  --wa-teal-glow: rgba(249, 115, 22, 0.35);
+  /* Ambient Dark Canvas & Glass Surfaces */
+  --cs-bg-canvas: #0c0e14;
+  --cs-bg-panel: #141722;
+  --cs-bg-card: #181c28;
+  --cs-bg-card-hover: #1f2434;
+  --cs-bg-input: #1a1e2b;
+  --cs-bg-header: #141722;
+  --cs-bg-glass: rgba(20, 23, 34, 0.85);
 
-  /* Secondary Vibrancy */
-  --lum-rose: #fb7185;
-  --lum-amber: #f59e0b;
-  --lum-violet: #8b5cf6;
-  --lum-cyan: #38bdf8;
+  /* Caku Royal Purple / Indigo (#6842C2) */
+  --cs-primary: #7852e2;
+  --cs-primary-hover: #6842c2;
+  --cs-primary-light: #9472f8;
+  --cs-primary-muted: rgba(120, 82, 226, 0.16);
+  --cs-primary-glow: rgba(120, 82, 226, 0.30);
+  --cs-primary-border: rgba(120, 82, 226, 0.38);
+  --cs-primary-tint: rgba(120, 82, 226, 0.20);
 
-  /* Atmospheric Twilight Obsidian Canvas */
-  --wa-bg-app: #090d16;           /* Twilight Abyss */
-  --wa-bg-panel: rgba(14, 19, 31, 0.92);
-  --wa-bg-header: rgba(18, 24, 38, 0.88);
-  --wa-bg-active: rgba(249, 115, 22, 0.12);
+  /* Semantic Financial & Vital Accents */
+  --cs-accent-emerald: #34c759;
+  --cs-accent-cyan: #38bdf8;
+  --cs-accent-purple: #7852e2;
+  --cs-accent-rose: #f05228;
+  --cs-accent-amber: #ff9500;
+
+  /* Apple Typographic Contrast Hierarchy */
+  --cs-text-high: #ffffff;
+  --cs-text-med: rgba(255, 255, 255, 0.86);
+  --cs-text-muted: #8e94a0;
+  --cs-text-subtle: #596172;
+  --cs-text-disabled: rgba(255, 255, 255, 0.20);
+
+  /* Ultra-Crisp Hairline Borders */
+  --cs-border-subtle: rgba(255, 255, 255, 0.07);
+  --cs-border-card: rgba(255, 255, 255, 0.09);
+  --cs-border-highlight: rgba(255, 255, 255, 0.16);
+  --cs-border-focus: rgba(120, 82, 226, 0.65);
+
+  /* Soft Diffused Apple Depth */
+  --cs-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --cs-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cs-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.50);
+  --cs-shadow-glow: 0 8px 30px rgba(120, 82, 226, 0.25);
+
+  /* Apple Squircle Radii (6px, 12px, 18px, 26px, 9999px) */
+  --cs-radius-sm: 6px;
+  --cs-radius-md: 12px;
+  --cs-radius-lg: 18px;
+  --cs-radius-xl: 24px;
+  --cs-radius-2xl: 28px;
+  --cs-radius-pill: 9999px;
+
+  /* Semantic Variable Bindings */
+  --wa-teal: var(--cs-primary);
+  --wa-teal-hover: var(--cs-primary-hover);
+  --wa-teal-light: var(--cs-primary-light);
+  --wa-teal-glow: var(--cs-primary-glow);
+  --lum-rose: var(--cs-accent-rose);
+  --lum-amber: var(--cs-accent-amber);
+  --lum-violet: var(--cs-accent-purple);
+  --lum-cyan: var(--cs-accent-cyan);
+  --wa-bg-app: var(--cs-bg-canvas);
+  --wa-bg-panel: var(--cs-bg-panel);
+  --wa-bg-header: var(--cs-bg-header);
+  --wa-bg-active: rgba(120, 82, 226, 0.16);
   --wa-bg-hover: rgba(255, 255, 255, 0.05);
-  --wa-bg-input: rgba(20, 27, 44, 0.9);
-  --wa-bg-search: rgba(18, 24, 38, 0.75);
-  --wa-bg-modal: #121826;
-
-  /* Frosted Glass Borders with Warm Sheen */
-  --wa-border: rgba(255, 255, 255, 0.09);
+  --wa-bg-input: var(--cs-bg-input);
+  --wa-bg-search: var(--cs-bg-input);
+  --wa-bg-modal: #181c28;
+  --wa-border: var(--cs-border-subtle);
   --wa-border-light: rgba(255, 255, 255, 0.05);
 
-  /* Thought Stream - Outgoing Bubble (Warm Radiant Amber Capsule) */
-  --wa-bubble-out: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-  --wa-bubble-out-text: #ffffff;
-  --wa-bubble-out-time: rgba(255, 255, 255, 0.75);
-
-  /* Thought Stream - Incoming Bubble (Obsidian Glass Capsule with Warm Rim) */
-  --wa-bubble-in: rgba(22, 30, 48, 0.88);
-  --wa-bubble-in-text: #f1f5f9;
-  --wa-bubble-in-time: #94a3b8;
-
-  --wa-bubble-shadow: 0 4px 18px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.15);
-
-  /* Typographic Harmony */
-  --wa-text-primary: #f8fafc;
-  --wa-text-secondary: #94a3b8;
-  --wa-text-muted: #64748b;
-  --wa-text-link: #38bdf8;
-  --wa-blue-ticks: #38bdf8;
-
-  /* Luminous Indicators */
-  --wa-system-pill-bg: rgba(249, 115, 22, 0.12);
-  --wa-system-pill-text: #fed7aa;
-  --wa-date-pill-bg: rgba(255, 255, 255, 0.07);
-  --wa-date-pill-text: #cbd5e1;
-
-  --wa-wallpaper-bg: #090d16;
-  --wa-scrollbar-thumb: rgba(148, 163, 184, 0.2);
-  --wa-scrollbar-hover: rgba(249, 115, 22, 0.35);
-
-  --wa-danger: #f43f5e;
-  --wa-danger-bg: rgba(244, 63, 94, 0.15);
-
-  --wa-radius-sm: 8px;
-  --wa-radius-md: 14px;
-  --wa-radius-lg: 20px;
-  --wa-radius-full: 9999px;
-
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-}
-
-/* Light Mode Tokens (Warm Porcelain Linen & Terracotta Sunset) */
-[data-theme="light"], .wa-theme-light {
-  --wa-teal: #ea580c;             /* Rich Terracotta Primary */
-  --wa-teal-hover: #c2410c;
-  --wa-teal-light: #f97316;
-  --wa-teal-glow: rgba(234, 88, 12, 0.25);
-
-  --lum-rose: #e11d48;
-  --lum-amber: #d97706;
-  --lum-violet: #7c3aed;
-  --lum-cyan: #0284c7;
-
-  --wa-bg-app: #faf8f5;           /* Warm Sand & Linen */
-  --wa-bg-panel: #ffffff;
-  --wa-bg-header: rgba(255, 255, 255, 0.92);
-  --wa-bg-active: rgba(234, 88, 12, 0.08);
-  --wa-bg-hover: #f5f1ea;
-  --wa-bg-input: #ffffff;
-  --wa-bg-search: #f5f1ea;
-  --wa-bg-modal: #ffffff;
-
-  --wa-border: rgba(180, 83, 9, 0.1);
-  --wa-border-light: rgba(0, 0, 0, 0.05);
-
-  --wa-bubble-out: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+  --wa-bubble-out: #7852e2;
   --wa-bubble-out-text: #ffffff;
   --wa-bubble-out-time: rgba(255, 255, 255, 0.8);
+  --wa-bubble-in: #181c28;
+  --wa-bubble-in-text: #f8fafc;
+  --wa-bubble-in-time: #8e94a0;
+  --wa-bubble-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --wa-feedback-btn-bg: rgba(120, 82, 226, 0.18);
 
+  --wa-text-primary: var(--cs-text-high);
+  --wa-text-secondary: var(--cs-text-muted);
+  --wa-text-muted: var(--cs-text-subtle);
+  --wa-text-link: #9472f8;
+  --wa-blue-ticks: #7852e2;
+
+  --wa-system-pill-bg: rgba(120, 82, 226, 0.18);
+  --wa-system-pill-text: #efeafd;
+  --wa-date-pill-bg: rgba(255, 255, 255, 0.07);
+  --wa-date-pill-text: var(--cs-text-med);
+
+  --wa-wallpaper-bg: var(--cs-bg-canvas);
+  --wa-scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --wa-scrollbar-hover: rgba(120, 82, 226, 0.5);
+
+  --wa-danger: var(--cs-accent-rose);
+  --wa-danger-bg: rgba(240, 82, 40, 0.15);
+
+  --wa-radius-sm: var(--cs-radius-sm);
+  --wa-radius-md: var(--cs-radius-md);
+  --wa-radius-lg: var(--cs-radius-lg);
+  --wa-radius-full: var(--cs-radius-pill);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Inter, system-ui, sans-serif;
+}
+
+/* Light Mode Tokens (Caku Pure Apple Light Mode - Ambient Radial Glow & Royal Purple) */
+[data-theme="light"], .wa-theme-light {
+  --cs-bg-canvas: #f6f7fb;
+  --cs-bg-panel: #ffffff;
+  --cs-bg-card: #ffffff;
+  --cs-bg-card-hover: #fafaff;
+  --cs-bg-input: #f2f3f7;
+  --cs-bg-header: #ffffff;
+  --cs-bg-glass: rgba(255, 255, 255, 0.85);
+
+  /* Caku Pure Royal Purple (#6842C2) */
+  --cs-primary: #6842c2;
+  --cs-primary-hover: #5634a8;
+  --cs-primary-light: #7e5ad4;
+  --cs-primary-muted: rgba(104, 66, 194, 0.08);
+  --cs-primary-glow: rgba(104, 66, 194, 0.20);
+  --cs-primary-border: rgba(104, 66, 194, 0.22);
+  --cs-primary-tint: #efeafd;
+
+  --cs-accent-emerald: #34c759;
+  --cs-accent-cyan: #0284c7;
+  --cs-accent-purple: #6842c2;
+  --cs-accent-rose: #f05228;
+  --cs-accent-amber: #ff9500;
+
+  --cs-text-high: #111827;
+  --cs-text-med: #374151;
+  --cs-text-muted: #8e94a0;
+  --cs-text-subtle: #9ca3af;
+  --cs-text-disabled: rgba(0, 0, 0, 0.25);
+
+  --cs-border-subtle: #e9ebf2;
+  --cs-border-card: #e9ebf2;
+  --cs-border-highlight: #d6d9e5;
+  --cs-border-focus: rgba(104, 66, 194, 0.45);
+
+  --cs-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.03);
+  --cs-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.05);
+  --cs-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.07);
+  --cs-shadow-glow: 0 8px 25px rgba(104, 66, 194, 0.18);
+
+  --wa-teal: var(--cs-primary);
+  --wa-teal-hover: var(--cs-primary-hover);
+  --wa-teal-light: var(--cs-primary-light);
+  --wa-teal-glow: var(--cs-primary-glow);
+  --lum-rose: var(--cs-accent-rose);
+  --lum-amber: var(--cs-accent-amber);
+  --lum-violet: var(--cs-accent-purple);
+  --lum-cyan: var(--cs-accent-cyan);
+  --wa-bg-app: var(--cs-bg-canvas);
+  --wa-bg-panel: var(--cs-bg-panel);
+  --wa-bg-header: var(--cs-bg-header);
+  --wa-bg-active: #efeafd;
+  --wa-bg-hover: #f5f6fa;
+  --wa-bg-input: var(--cs-bg-input);
+  --wa-bg-search: #f2f3f7;
+  --wa-bg-modal: #ffffff;
+  --wa-border: var(--cs-border-subtle);
+  --wa-border-light: rgba(0, 0, 0, 0.04);
+
+  --wa-bubble-out: #6842c2;
+  --wa-bubble-out-text: #ffffff;
+  --wa-bubble-out-time: rgba(255, 255, 255, 0.85);
   --wa-bubble-in: #ffffff;
-  --wa-bubble-in-text: #1e293b;
-  --wa-bubble-in-time: #64748b;
+  --wa-bubble-in-text: #111827;
+  --wa-bubble-in-time: #8e94a0;
+  --wa-bubble-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  --wa-feedback-btn-bg: #efeafd;
 
-  --wa-bubble-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --wa-text-primary: var(--cs-text-high);
+  --wa-text-secondary: var(--cs-text-muted);
+  --wa-text-muted: var(--cs-text-subtle);
+  --wa-text-link: #6842c2;
+  --wa-blue-ticks: #6842c2;
 
-  --wa-text-primary: #1e293b;
-  --wa-text-secondary: #64748b;
-  --wa-text-muted: #94a3b8;
-  --wa-text-link: #0284c7;
-  --wa-blue-ticks: #0284c7;
+  --wa-system-pill-bg: #efeafd;
+  --wa-system-pill-text: #6842c2;
+  --wa-date-pill-bg: rgba(0, 0, 0, 0.04);
+  --wa-date-pill-text: #8e94a0;
 
-  --wa-system-pill-bg: #fff7ed;
-  --wa-system-pill-text: #c2410c;
-  --wa-date-pill-bg: #f1f5f9;
-  --wa-date-pill-text: #475569;
+  --wa-wallpaper-bg: var(--cs-bg-canvas);
+  --wa-scrollbar-thumb: rgba(0, 0, 0, 0.12);
+  --wa-scrollbar-hover: rgba(104, 66, 194, 0.40);
 
-  --wa-wallpaper-bg: #faf8f5;
-  --wa-scrollbar-thumb: rgba(0, 0, 0, 0.15);
-  --wa-scrollbar-hover: rgba(234, 88, 12, 0.3);
-
-  --wa-danger: #e11d48;
-  --wa-danger-bg: rgba(225, 29, 72, 0.1);
+  --wa-danger: var(--cs-accent-rose);
+  --wa-danger-bg: rgba(240, 82, 40, 0.1);
 }
 
 *, *::before, *::after {
@@ -136,9 +214,9 @@ html, body {
   width: 100%;
   overflow: hidden;
   font-family: var(--font-sans);
-  background-color: var(--wa-bg-app);
-  color: var(--wa-text-primary);
-  line-height: 1.45;
+  background-color: var(--cs-bg-canvas);
+  color: var(--cs-text-high);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.25s ease, color 0.25s ease;
@@ -149,9 +227,12 @@ html, body {
   width: 6px;
   height: 6px;
 }
+::-webkit-scrollbar-track {
+  background: transparent;
+}
 ::-webkit-scrollbar-thumb {
   background: var(--wa-scrollbar-thumb);
-  border-radius: 6px;
+  border-radius: var(--cs-radius-pill);
   transition: background-color 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -164,11 +245,11 @@ html, body {
 }
 
 a {
-  color: var(--wa-teal);
+  color: var(--cs-primary);
   text-decoration: none;
   transition: color 0.15s ease;
   &:hover {
-    text-decoration: underline;
+    color: var(--cs-primary-hover);
   }
 }
 
@@ -179,25 +260,44 @@ button {
   outline: none;
   background: transparent;
   color: inherit;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--cs-primary);
+    outline-offset: 2px;
+  }
 }
 
 input, textarea, select {
   font-family: inherit;
-  color: var(--wa-text-primary);
+  color: var(--cs-text-high);
   background: transparent;
   border: none;
   outline: none;
+
+  &:focus-visible {
+    outline: none;
+  }
 }
 
-/* Atmospheric Ambient Celestial Wallpaper Mesh */
+/* Caku Apple Atmospheric Ambient Radial Glow */
 .wa-wallpaper {
-  background-color: var(--wa-wallpaper-bg);
+  background-color: var(--cs-bg-canvas);
   background-image: 
-    radial-gradient(ellipse 65% 50% at 85% 15%, rgba(249, 115, 22, 0.08) 0%, transparent 70%),
-    radial-gradient(ellipse 55% 55% at 15% 85%, rgba(139, 92, 246, 0.07) 0%, transparent 70%),
-    radial-gradient(circle at 50% 50%, rgba(251, 113, 133, 0.03) 0%, transparent 60%);
+    radial-gradient(ellipse 60% 45% at 15% 0%, rgba(220, 232, 250, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 85% 0%, rgba(232, 227, 250, 0.50) 0%, transparent 65%),
+    radial-gradient(circle at 50% 60%, rgba(104, 66, 194, 0.02) 0%, transparent 60%);
   background-attachment: fixed;
   transition: background-color 0.25s ease;
+
+  :host-context([data-theme="dark"]) &,
+  [data-theme="dark"] &,
+  .wa-theme-dark & {
+    background-image: 
+      radial-gradient(ellipse 60% 45% at 15% 0%, rgba(26, 36, 56, 0.45) 0%, transparent 65%),
+      radial-gradient(ellipse 55% 45% at 85% 0%, rgba(46, 30, 72, 0.35) 0%, transparent 65%);
+  }
 }
 
 /* Modern Organic Thought Stream - Hide Legacy WhatsApp Pointy Tails */
@@ -211,45 +311,40 @@ input, textarea, select {
   display: inline-flex;
   align-items: center;
   padding: 3px 10px;
-  border-radius: var(--wa-radius-full);
+  border-radius: var(--cs-radius-pill);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.35px;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 
   &.wa-badge-teal {
-    background: rgba(249, 115, 22, 0.16);
-    color: var(--wa-teal-light);
-    border: 1px solid rgba(249, 115, 22, 0.35);
-    box-shadow: 0 0 10px rgba(249, 115, 22, 0.15);
+    background: var(--cs-primary-muted);
+    color: var(--cs-primary-light);
+    border: 1px solid var(--cs-primary-border);
   }
 
   &.wa-badge-gold {
     background: rgba(245, 158, 11, 0.16);
     color: #fbbf24;
     border: 1px solid rgba(245, 158, 11, 0.35);
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.15);
   }
 
   &.wa-badge-purple {
     background: rgba(139, 92, 246, 0.16);
     color: #c084fc;
     border: 1px solid rgba(139, 92, 246, 0.35);
-    box-shadow: 0 0 10px rgba(139, 92, 246, 0.15);
   }
 
   &.wa-badge-blue {
     background: rgba(56, 189, 248, 0.16);
     color: #38bdf8;
     border: 1px solid rgba(56, 189, 248, 0.35);
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
   }
 
   &.wa-badge-rose {
     background: rgba(251, 113, 133, 0.16);
     color: #fb7185;
     border: 1px solid rgba(251, 113, 133, 0.35);
-    box-shadow: 0 0 10px rgba(251, 113, 133, 0.15);
   }
 }
 
@@ -257,19 +352,19 @@ input, textarea, select {
 .wa-online-dot {
   width: 8px;
   height: 8px;
-  background-color: #10b981;
+  background-color: var(--cs-accent-emerald);
   border-radius: 50%;
-  border: 1.5px solid var(--wa-bg-header);
+  border: 1.5px solid var(--cs-bg-header);
   position: relative;
 }
 
 /* Breathing Resonance Ring for Active Companions */
 @keyframes luminaHaloBreath {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.45);
+    box-shadow: 0 0 0 0 rgba(103, 93, 255, 0.45);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(249, 115, 22, 0);
+    box-shadow: 0 0 0 6px rgba(103, 93, 255, 0);
   }
 }
 
@@ -278,10 +373,10 @@ input, textarea, select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  color: var(--wa-text-secondary);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--cs-radius-pill);
+  color: var(--cs-text-muted);
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 
   svg {
@@ -291,12 +386,143 @@ input, textarea, select {
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.08);
-    color: var(--wa-text-primary);
-    transform: scale(1.06);
+    color: var(--cs-text-high);
+    transform: scale(1.05);
   }
 
   &:active {
     background-color: rgba(255, 255, 255, 0.14);
-    transform: scale(0.94);
+    transform: scale(0.95);
+  }
+
+  &.active {
+    color: var(--cs-primary);
+    background-color: var(--cs-primary-muted);
+  }
+}
+
+/* ==========================================================================
+   COGNITIVE SANCTUARY UTILITY & COMPONENT PRIMITIVES
+   ========================================================================== */
+
+/* Primary Action Button (Amber Gradient Capsule) */
+.cs-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--cs-radius-pill);
+  background: linear-gradient(135deg, #675dff 0%, #5548e8 100%);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 14px rgba(103, 93, 255, 0.32);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(103, 93, 255, 0.42);
+    filter: brightness(1.06);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(103, 93, 255, 0.25);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* Secondary Button (Frosted Glass Obsidian) */
+.cs-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--cs-radius-pill);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--cs-border-card);
+  color: var(--cs-text-med);
+  font-weight: 500;
+  font-size: 13.5px;
+  transition: all 0.18s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: var(--cs-text-high);
+    border-color: var(--cs-border-highlight);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+/* Ghost Button */
+.cs-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--cs-radius-pill);
+  color: var(--cs-text-muted);
+  font-weight: 500;
+  font-size: 13px;
+  transition: all 0.15s ease;
+
+  &:hover {
+    color: var(--cs-text-high);
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Standardized Card Container */
+.cs-card {
+  background: var(--cs-bg-card);
+  border: 1px solid var(--cs-border-card);
+  border-radius: var(--cs-radius-lg);
+  box-shadow: var(--cs-shadow-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: var(--cs-border-highlight);
+  }
+}
+
+/* Standardized Input Container */
+.cs-input-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--cs-bg-input);
+  border: 1px solid var(--cs-border-card);
+  border-radius: var(--cs-radius-md);
+  padding: 10px 14px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+
+  &:focus-within {
+    border-color: var(--cs-border-focus);
+    box-shadow: 0 0 0 3px rgba(103, 93, 255, 0.15);
+  }
+
+  input, textarea, select {
+    width: 100%;
+    color: var(--cs-text-high);
+    font-size: 14px;
+
+    &::placeholder {
+      color: var(--cs-text-subtle);
+    }
   }
 }

@@ -26,22 +26,6 @@ export interface AudienceQuestion {
   is_trained: boolean;
 }
 
-export interface CouncilPerspective {
-  mind_id: number;
-  handle: string;
-  display_name: string;
-  headline: string;
-  avatar_url: string | null;
-  perspective: string;
-  sources: Array<{ title: string; excerpt?: string }>;
-}
-
-export interface CouncilResult {
-  question: string;
-  perspectives: CouncilPerspective[];
-  synthesis: string;
-}
-
 export interface MindSessionMeta {
   id: number;
   chat_mode: 'ai' | 'human_direct';
@@ -50,31 +34,6 @@ export interface MindSessionMeta {
   handoff_summary?: string | null;
   escalation_note?: string | null;
   escalated_at?: string | null;
-}
-
-export interface PaidHumanSession {
-  id: number;
-  mind_id: number;
-  visitor_user_id: number;
-  visitor_email: string;
-  visitor_name: string;
-  title: string;
-  chat_mode: 'ai' | 'human_direct';
-  is_paid_unlocked: boolean;
-  paid_amount: number;
-  handoff_summary: string | null;
-  escalation_note: string | null;
-  unread_for_creator: number;
-  escalated_at: string;
-  last_message_at: string;
-  messages: Array<{
-    id: number;
-    session_id: number;
-    sender_type: 'user' | 'mind' | 'creator' | 'system';
-    message_type?: 'text' | 'voice';
-    content: string;
-    created_at: string;
-  }>;
 }
 
 export interface UserMind {
@@ -102,7 +61,6 @@ export interface UserMind {
   updated_at: string;
   sources?: MindSource[];
   audience_questions?: AudienceQuestion[];
-  paid_sessions?: PaidHumanSession[];
 }
 
 export interface PublicMind {

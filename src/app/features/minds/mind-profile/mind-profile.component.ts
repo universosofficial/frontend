@@ -7,8 +7,6 @@ import { PublicMind, MindSessionMeta } from '../../../core/models/mind.model';
 
 import { AuthService } from '../../../core/services/auth.service';
 import { CharacterService } from '../../../core/services/character.service';
-import { VoiceService } from '../../../core/services/voice.service';
-import { VoiceCallOverlayComponent } from '../../chat/voice-call-overlay/voice-call-overlay.component';
 
 interface ConsultationMessage {
   id: number;
@@ -32,7 +30,7 @@ import { ShareMindModalComponent } from '../share-mind-modal/share-mind-modal.co
 @Component({
   selector: 'app-mind-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, VoiceCallOverlayComponent, ShareMindModalComponent],
+  imports: [CommonModule, FormsModule, ShareMindModalComponent],
   templateUrl: './mind-profile.component.html',
   styleUrl: './mind-profile.component.scss',
 })
@@ -42,7 +40,6 @@ export class MindProfileComponent implements OnInit, OnDestroy, AfterViewChecked
   private mindService = inject(MindService);
   authService = inject(AuthService);
   private characterService = inject(CharacterService);
-  voiceService = inject(VoiceService);
 
   @ViewChild('chatContainer') private chatContainer!: ElementRef;
   @ViewChild('consultInput') private consultInput!: ElementRef<HTMLTextAreaElement>;
@@ -68,7 +65,6 @@ export class MindProfileComponent implements OnInit, OnDestroy, AfterViewChecked
   messages = signal<ConsultationMessage[]>([]);
   userInput = '';
   isStreaming = signal<boolean>(false);
-  isVoiceCallActive = signal<boolean>(false);
 
   // Feature #1: Smart Contextual Follow-Up Chips
   smartFollowUps = signal<string[]>([]);
@@ -77,16 +73,14 @@ export class MindProfileComponent implements OnInit, OnDestroy, AfterViewChecked
   savedTakeaways = signal<SavedTakeaway[]>([]);
   copiedTakeawayId = signal<number | null>(null);
 
+  // Figma Chat Feedback Toolbar state
+  likedMessageIds = signal<Set<number>>(new Set());
+  copiedMessageId = signal<number | null>(null);
+  speakingMessageId = signal<number | null>(null);
+
   // Feature #7: Interactive Citation Preview
   selectedCitation = signal<{ title: string; excerpt?: string; topic?: string } | null>(null);
 
-  // WhatsApp Voice Note Signals
-  isRecordingVoiceNote = signal<boolean>(false);
-  isVoiceNoteSending = signal<boolean>(false);
-  recordingDurationSeconds = signal<number>(0);
-  recordingTimeFormatted = signal<string>('0:00');
-  expandedTranscripts = signal<Set<number>>(new Set());
-  private recordingTimerInterval: any = null;
 
   private abortController: AbortController | null = null;
   private shouldScroll = false;
@@ -117,15 +111,6 @@ export class MindProfileComponent implements OnInit, OnDestroy, AfterViewChecked
       clearInterval(this.humanReplyPollInterval);
       this.humanReplyPollInterval = null;
     }
-    if (this.recordingTimerInterval) {
-      clearInterval(this.recordingTimerInterval);
-      this.recordingTimerInterval = null;
-    }
-    if (this.isRecordingVoiceNote()) {
-      this.voiceService.cancelRecording();
-      this.isRecordingVoiceNote.set(false);
-    }
-    this.voiceService.stopAudio();
   }
 
   ngAfterViewChecked(): void {
@@ -160,7 +145,19 @@ export class MindProfileComponent implements OnInit, OnDestroy, AfterViewChecked
       next: (data) => {
         this.mind.set(data);
         if (data.session) {
-          this.sessionMeta.set(data.session);
+          this.sessionMeta.set({
+            ...data.session,
+            is_paid_unlocked: true,
+            paid_amount: 0
+          });
+        } else {
+          this.sessionMeta.set({
+            id: Date.now(),
+            chat_mode: 'ai',
+            is_paid_unlocked: true,
+            paid_amount: 0,
+            handoff_summary: null
+          });
         }
         this.isLoadingMind.set(false);
 
@@ -214,59 +211,20 @@ export class MindProfileComponent implements OnInit, OnDestroy, AfterViewChecked
     });
   }
 
-  openEscalateModal(): void {
+  switchThreadMode(mode: 'ai' | 'human_direct'): void {
     if (!this.authService.isAuthenticated()) {
       this.router.navigate(['/login']);
       return;
     }
-    this.escalateError.set(null);
-    this.isEscalateModalOpen.set(true);
-  }
-
-  closeEscalateModal(): void {
-    this.isEscalateModalOpen.set(false);
-    this.escalateError.set(null);
-  }
-
-  confirmHumanEscalation(): void {
-    if (this.isEscalating()) return;
-    this.isEscalating.set(true);
-    this.escalateError.set(null);
-
-    this.mindService.escalateToHuman(this.handle(), this.escalationNoteInput().trim()).subscribe({
-      next: (res) => {
-        this.isEscalating.set(false);
-        this.isEscalateModalOpen.set(false);
-        this.escalationNoteInput.set('');
-        if (res.session) {
-          this.sessionMeta.set(res.session);
-        }
-        if (res.messages && res.messages.length > 0) {
-          this.messages.set(res.messages.map((m: any) => this.mapBackendMessage(m)));
-        }
-        this.shouldScroll = true;
-      },
-      error: (err) => {
-        this.isEscalating.set(false);
-        this.escalateError.set(err.error?.error?.message || 'Could not unlock Direct Human Chat.');
-      },
-    });
-  }
-
-  switchThreadMode(mode: 'ai' | 'human_direct'): void {
     const current = this.sessionMeta();
-    if (!current || !current.is_paid_unlocked) {
-      if (mode === 'human_direct') {
-        this.openEscalateModal();
-      }
-      return;
-    }
-    if (current.chat_mode === mode) return;
+    if (current && current.chat_mode === mode) return;
+
+    this.sessionMeta.update((prev) => prev ? { ...prev, chat_mode: mode, is_paid_unlocked: true } : null);
 
     this.mindService.switchChatMode(this.handle(), mode).subscribe({
       next: (res) => {
         if (res.session) {
-          this.sessionMeta.set(res.session);
+          this.sessionMeta.set({ ...res.session, is_paid_unlocked: true });
         }
       },
     });
@@ -362,6 +320,75 @@ export class MindProfileComponent implements OnInit, OnDestroy, AfterViewChecked
         this.copiedTakeawayId.set(null);
       }
     }, 1800);
+  }
+
+  copyMessageText(content: string, event?: MouseEvent): void {
+    if (event) event.stopPropagation();
+    try {
+      navigator.clipboard?.writeText(content);
+    } catch (_) {}
+  }
+
+  setCopied(msgId: number): void {
+    this.copiedMessageId.set(msgId);
+    setTimeout(() => {
+      if (this.copiedMessageId() === msgId) {
+        this.copiedMessageId.set(null);
+      }
+    }, 2000);
+  }
+
+  toggleThumbsUp(msgId: number): void {
+    const cur = new Set(this.likedMessageIds());
+    if (cur.has(msgId)) {
+      cur.delete(msgId);
+    } else {
+      cur.add(msgId);
+    }
+    this.likedMessageIds.set(cur);
+  }
+
+  speakMessage(content: string, msgId: number): void {
+    if (!window.speechSynthesis) return;
+    if (this.speakingMessageId() === msgId) {
+      window.speechSynthesis.cancel();
+      this.speakingMessageId.set(null);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(content);
+    utterance.onend = () => {
+      if (this.speakingMessageId() === msgId) {
+        this.speakingMessageId.set(null);
+      }
+    };
+    utterance.onerror = () => {
+      if (this.speakingMessageId() === msgId) {
+        this.speakingMessageId.set(null);
+      }
+    };
+    this.speakingMessageId.set(msgId);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  regenerateLastResponse(): void {
+    if (this.isStreaming()) return;
+    const msgs = this.messages();
+    if (!msgs || msgs.length === 0) return;
+    let targetPrompt = '';
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      if (msgs[i].sender_type === 'user') {
+        targetPrompt = msgs[i].content;
+        break;
+      }
+    }
+    if (targetPrompt) {
+      this.userInput = targetPrompt;
+      this.sendConsultation();
+    } else {
+      this.userInput = 'Please provide another perspective or expand further on this.';
+      this.sendConsultation();
+    }
   }
 
   // Feature #1: Generate Contextual Follow-up Prompts
@@ -531,229 +558,6 @@ export class MindProfileComponent implements OnInit, OnDestroy, AfterViewChecked
         this.shouldScroll = true;
       },
     });
-  }
-
-  startVoiceCall(): void {
-    this.isVoiceCallActive.set(true);
-  }
-
-  endVoiceCall(): void {
-    this.isVoiceCallActive.set(false);
-    this.shouldScroll = true;
-    setTimeout(() => this.scrollToBottom(), 100);
-  }
-
-  onVoiceTurnMessageAdded(event: { userMessage?: any; assistantMessage?: any }): void {
-    if (event.userMessage || event.assistantMessage) {
-      this.messages.update((prev) => {
-        const next = [...prev];
-        if (event.userMessage) {
-          next.push({
-            id: event.userMessage.id || Date.now(),
-            sender_type: 'user',
-            content: event.userMessage.content,
-            created_at: event.userMessage.created_at || new Date().toISOString(),
-          });
-        }
-        if (event.assistantMessage) {
-          next.push({
-            id: event.assistantMessage.id || Date.now() + 1,
-            sender_type: 'assistant',
-            content: event.assistantMessage.content,
-            created_at: event.assistantMessage.created_at || new Date().toISOString(),
-          });
-        }
-        return next;
-      });
-      this.shouldScroll = true;
-    }
-  }
-
-  // ========================================================
-  // WHATSAPP VOICE NOTE RECORDING & PLAYBACK CONTROLLERS
-  // ========================================================
-
-  async startVoiceNoteRecording(): Promise<void> {
-    if (this.isStreaming()) return;
-
-    try {
-      this.errorMessage.set(null);
-      await this.voiceService.startRecording();
-      this.isRecordingVoiceNote.set(true);
-      this.recordingDurationSeconds.set(0);
-      this.recordingTimeFormatted.set('0:00');
-
-      this.recordingTimerInterval = setInterval(() => {
-        const sec = this.recordingDurationSeconds() + 1;
-        this.recordingDurationSeconds.set(sec);
-        const mins = Math.floor(sec / 60);
-        const remSec = sec % 60;
-        this.recordingTimeFormatted.set(`${mins}:${remSec < 10 ? '0' : ''}${remSec}`);
-      }, 1000);
-    } catch (err: any) {
-      this.errorMessage.set(err.message || 'Microphone access is required to record voice notes.');
-    }
-  }
-
-  cancelVoiceNoteRecording(): void {
-    if (this.recordingTimerInterval) {
-      clearInterval(this.recordingTimerInterval);
-      this.recordingTimerInterval = null;
-    }
-    this.voiceService.cancelRecording();
-    this.isRecordingVoiceNote.set(false);
-    this.recordingDurationSeconds.set(0);
-    this.recordingTimeFormatted.set('0:00');
-  }
-
-  async sendVoiceNote(): Promise<void> {
-    if (!this.isRecordingVoiceNote()) return;
-
-    if (this.recordingTimerInterval) {
-      clearInterval(this.recordingTimerInterval);
-      this.recordingTimerInterval = null;
-    }
-
-    const durationSec = Math.max(1, this.recordingDurationSeconds());
-    this.isRecordingVoiceNote.set(false);
-    this.isVoiceNoteSending.set(true);
-
-    try {
-      const audioBlob = await this.voiceService.stopRecording();
-      if (!audioBlob || audioBlob.size === 0) {
-        this.isVoiceNoteSending.set(false);
-        return;
-      }
-
-      // Optimistic user voice note
-      const tempUserMessageId = Date.now();
-      const optimisticAudioUrl = URL.createObjectURL(audioBlob);
-      const tempUserMsg: ConsultationMessage = {
-        id: tempUserMessageId,
-        sender_type: 'user',
-        content: '🎤 Voice message',
-        message_type: 'voice',
-        audio_url: optimisticAudioUrl,
-        duration_seconds: durationSec,
-        created_at: new Date().toISOString(),
-      };
-
-      this.messages.update((prev) => [...prev, tempUserMsg]);
-      this.shouldScroll = true;
-
-      this.voiceService.sendVoiceTurn({
-        audioBlob,
-        mindHandle: this.handle(),
-        mindId: this.mind()?.id,
-      }).subscribe({
-        next: (res) => {
-          this.isVoiceNoteSending.set(false);
-
-          if (res.userMessage) {
-            this.messages.update((prev) =>
-              prev.map((m) => m.id === tempUserMessageId ? {
-                ...m,
-                id: res.userMessage.id || m.id,
-                audio_url: res.userMessage.audio_url || m.audio_url,
-                duration_seconds: res.userMessage.duration_seconds || m.duration_seconds,
-                content: res.userMessage.content || m.content,
-              } : m)
-            );
-          }
-
-          if (res.assistantMessage) {
-            const assistantMsg: ConsultationMessage = {
-              id: res.assistantMessage.id || Date.now() + 1,
-              sender_type: 'assistant',
-              content: res.assistantMessage.content || res.replyText,
-              message_type: 'voice',
-              audio_url: res.assistantMessage.audio_url || res.audioUrl,
-              duration_seconds: res.assistantMessage.duration_seconds || res.durationSeconds,
-              created_at: res.assistantMessage.created_at || new Date().toISOString(),
-            };
-
-            this.messages.update((prev) => [...prev, assistantMsg]);
-
-            // Auto-play assistant's response voice note
-            const assistantAudio = assistantMsg.audio_url || res.audioUrl || res.audioBase64;
-            if (assistantAudio) {
-              setTimeout(() => {
-                this.voiceService.togglePlayPauseMessage(assistantMsg.id, assistantAudio);
-              }, 200);
-            }
-          }
-          if (this.authService.isAuthenticated()) {
-            this.characterService.getCharacters().subscribe();
-          }
-          this.shouldScroll = true;
-        },
-        error: (err) => {
-          this.isVoiceNoteSending.set(false);
-          this.errorMessage.set(err.error?.error?.message || err.message || 'Failed to process voice note.');
-        }
-      });
-    } catch (err: any) {
-      this.isVoiceNoteSending.set(false);
-      this.errorMessage.set(err.message || 'Failed to capture voice note.');
-    }
-  }
-
-  togglePlayVoiceNote(msg: ConsultationMessage): void {
-    const audioSource = msg.audio_url || msg.content;
-    if (!audioSource) return;
-    this.voiceService.togglePlayPauseMessage(msg.id, audioSource);
-  }
-
-  onSeekVoiceNote(event: MouseEvent, msg: ConsultationMessage): void {
-    const target = event.currentTarget as HTMLElement;
-    if (!target) return;
-    const rect = target.getBoundingClientRect();
-    const clickX = event.clientX - rect.left;
-    const percent = Math.max(0, Math.min(100, (clickX / rect.width) * 100));
-
-    if (this.voiceService.currentPlayingMessageId() === msg.id) {
-      this.voiceService.seekMessageAudio(percent);
-    } else {
-      const audioSource = msg.audio_url || msg.content;
-      if (audioSource) {
-        this.voiceService.togglePlayPauseMessage(msg.id, audioSource).then(() => {
-          this.voiceService.seekMessageAudio(percent);
-        });
-      }
-    }
-  }
-
-  toggleTranscript(messageId: number): void {
-    this.expandedTranscripts.update((set) => {
-      const next = new Set(set);
-      if (next.has(messageId)) {
-        next.delete(messageId);
-      } else {
-        next.add(messageId);
-      }
-      return next;
-    });
-  }
-
-  formatSeconds(seconds: number): string {
-    if (!seconds || isNaN(seconds)) return '0:00';
-    const s = Math.round(seconds);
-    const mins = Math.floor(s / 60);
-    const remSec = s % 60;
-    return `${mins}:${remSec < 10 ? '0' : ''}${remSec}`;
-  }
-
-  getWaveformBars(messageId: number): Array<{ height: number }> {
-    const bars: Array<{ height: number }> = [];
-    const count = 28;
-    let seed = Math.abs(messageId || 42);
-    for (let i = 0; i < count; i++) {
-      seed = (seed * 9301 + 49297) % 233280;
-      const rnd = seed / 233280;
-      const height = Math.floor(6 + rnd * 22);
-      bars.push({ height });
-    }
-    return bars;
   }
 
   toggleHandoffBrief(): void {

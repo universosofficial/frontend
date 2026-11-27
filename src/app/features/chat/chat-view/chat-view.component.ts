@@ -9,9 +9,6 @@ import { MemoryService } from '../../../core/services/memory.service';
 import { VoiceService } from '../../../core/services/voice.service';
 import { UploadService } from '../../../core/services/upload.service';
 import { MemoryDrawerComponent } from '../memory-drawer/memory-drawer.component';
-import { VoiceCallOverlayComponent } from '../voice-call-overlay/voice-call-overlay.component';
-import { BankrollSettingsComponent } from '../components/bankroll-settings/bankroll-settings.component';
-import { SportsService } from '../../../core/services/sports.service';
 import { PushNotificationService } from '../../../core/services/push-notification.service';
 import { Message } from '../../../core/models/character.model';
 
@@ -23,8 +20,6 @@ import { Message } from '../../../core/models/character.model';
     FormsModule,
     RouterLink,
     MemoryDrawerComponent,
-    VoiceCallOverlayComponent,
-    BankrollSettingsComponent,
   ],
   templateUrl: './chat-view.component.html',
   styleUrl: './chat-view.component.scss',
@@ -35,7 +30,6 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   streamService = inject(StreamService);
   memoryService = inject(MemoryService);
   voiceService = inject(VoiceService);
-  sportsService = inject(SportsService);
   pushService = inject(PushNotificationService);
   uploadService = inject(UploadService);
   private route = inject(ActivatedRoute);
@@ -49,14 +43,6 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   errorMessage: string | null = null;
   isStreaming = signal<boolean>(false);
   isMemoryDrawerOpen = signal<boolean>(false);
-  isVoiceCallActive = signal<boolean>(false);
-  isBankrollDrawerOpen = signal<boolean>(false);
-  isStudyLabDrawerOpen = signal<boolean>(false);
-  studySubjectInput = signal<string>('');
-  studyProblemInput = signal<string>('');
-  studyMode = signal<'calculation' | 'explain' | 'diagnose' | 'quiz'>('calculation');
-  bankrollTotal = signal<number>(1000);
-  bankrollCurrency = signal<string>('$');
   isCircuitBreakerActive = signal<boolean>(false);
   crisisSupportActive = signal<boolean>(false);
   crisisHotlineInfo = signal<any>(null);
@@ -65,28 +51,26 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   savedMessageIds = signal<Set<number>>(new Set());
   isPushPromptDismissed = signal<boolean>(false);
 
+  showMoodPulse = signal<boolean>(false);
+  moodOptions = [
+    { emoji: '🌪️', label: 'Overwhelmed', prompt: "I'm feeling a bit overwhelmed and my head is spinning with too many things at once right now." },
+    { emoji: '⚡', label: 'Dialed In', prompt: "I'm locked in and dialed in today, let's execute." },
+    { emoji: '☕', label: 'Reflective', prompt: "I have a calm moment to think and reflect, wanted to bounce something off you." },
+    { emoji: '💤', label: 'Drained', prompt: "I've had a really exhausting day and need to unpack before resting." },
+  ];
+  dilemmaBranches = signal<string[]>([]);
+
   // Message Edit & Delete State
   editingMessageId = signal<number | null>(null);
   editingMessageContent = '';
   activeMessageMenuId = signal<number | null>(null);
   isSavingEdit = signal<boolean>(false);
 
-  // Companion Header Menu & Per-Character Settings / Delete
+  // Companion Header Menu & Delete Modal
   isHeaderMenuOpen = signal<boolean>(false);
-  isAutoTextModalOpen = signal<boolean>(false);
   isDeleteConfirmModalOpen = signal<boolean>(false);
-  isSavingAutoText = signal<boolean>(false);
-  autoTextSaveSuccess = signal<boolean>(false);
-  autoTextSaveError = signal<string | null>(null);
   isDeletingCharacter = signal<boolean>(false);
   deleteError = signal<string | null>(null);
-
-  // Per-Character Auto-Text Config Fields
-  autoTextEnabled = signal<boolean>(true);
-  autoTextFrequency = signal<string>('24h');
-  autoTextPreferredTime = signal<string>('anytime');
-  notifyPush = signal<boolean>(true);
-  notifyEmail = signal<boolean>(true);
 
   // Feature #4: Dynamic Conversation Posture / Mood Switcher
   activeConversationMode = signal<string>('default');
@@ -97,6 +81,7 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     { id: 'tough_love', icon: '🔥', label: 'Tough Love', desc: 'Honest, direct feedback' },
     { id: 'brainstorm', icon: '💡', label: 'Brainstorm', desc: 'Ideas, problem solving & planning' },
     { id: 'calm', icon: '🧘', label: 'Ground Me', desc: 'Relaxing, supportive & calming' },
+    { id: 'rehearsal', icon: '🎭', label: 'Rehearsal', desc: 'Practice a tough conversation before real life' },
   ];
 
   // Feature #6: Working Attachment & Quick Emoji Picker
@@ -104,6 +89,10 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   quickEmojis = ['❤️', '😂', '🙌', '🔥', '🤔', '😢', '🎉', '🙏', '✨', '💪', '🫂', '🎯', '😊', '💡', '🚀', '☕'];
   pendingAttachment = signal<{ name: string; type: 'image' | 'file'; url?: string; textExcerpt?: string } | null>(null);
   isUploadingAttachment = signal<boolean>(false);
+
+  // Figma Chat Feedback Toolbar state
+  likedMessageIds = signal<Set<number>>(new Set());
+  copiedMessageId = signal<number | null>(null);
 
   // WhatsApp Voice Note Recording & Playback Signals
   isRecordingVoiceNote = signal<boolean>(false);
@@ -141,6 +130,7 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.voiceService.cancelRecording();
       this.isRecordingVoiceNote.set(false);
     }
+    this.stopSpeakingAssistantMessage();
     this.voiceService.stopAudio();
     this.chatService.clearChat();
   }
@@ -155,7 +145,6 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.errorMessage = null;
     this.shouldScrollToBottom = true;
     this.isUserScrolledUp = false;
-    this.loadBankrollSettings();
     this.chatService.startConversation(characterId).subscribe({
       next: (res) => {
         this.shouldScrollToBottom = true;
@@ -166,38 +155,11 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
           this.smartFollowUps.set([]);
         }
 
-        const char = res.data?.character || this.chatService.activeCharacter();
-        if (char) {
-          this.autoTextEnabled.set(char.allow_proactive_checkins !== false);
-          this.autoTextFrequency.set(char.proactive_frequency || '24h');
-          this.autoTextPreferredTime.set(char.proactive_preferred_time || 'anytime');
-          const channels = char.proactive_channels || {};
-          this.notifyPush.set(channels.push !== false);
-          this.notifyEmail.set(channels.email !== false);
-        }
-
         // Refresh sidebar characters so the companion/mind appears in chat list and is marked active
         this.characterService.getCharacters().subscribe();
       },
       error: (err) => {
         this.errorMessage = err.error?.error?.message || 'Failed to start conversation.';
-      },
-    });
-  }
-
-  loadBankrollSettings(): void {
-    this.sportsService.getBankroll().subscribe({
-      next: (data) => {
-        if (data?.bankroll) {
-          this.bankrollTotal.set(Number(data.bankroll.total_bankroll) || 1000);
-          this.bankrollCurrency.set(data.bankroll.currency || 'USD');
-        }
-        if (data?.telemetry) {
-          this.isCircuitBreakerActive.set(Boolean(data.telemetry.circuit_breaker_active));
-        }
-      },
-      error: (err) => {
-        console.warn('[SPORTS] Failed to load bankroll settings:', err?.message);
       },
     });
   }
@@ -283,7 +245,49 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   cleanMessageContent(content: string): string {
     if (!content) return '';
-    return content.replace(/\[Shared Image:\s*[^\]]+\]\n?/, '').trim();
+    return content
+      .replace(/\[Shared Image:\s*[^\]]+\]\n?/, '')
+      .replace(/\[\[BURST\]\]/g, '')
+      .trim();
+  }
+
+  splitMessageBursts(content: string): string[] {
+    if (!content) return [''];
+    const cleaned = content.replace(/\[Shared Image:\s*[^\]]+\]\n?/, '').trim();
+    if (!cleaned.includes('[[BURST]]')) return [cleaned];
+    return cleaned
+      .split('[[BURST]]')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+  }
+
+  isWaitingForCompanion(): boolean {
+    if (!this.isStreaming()) return false;
+    const msgs = this.chatService.messages();
+    if (msgs.length === 0) return true;
+    const last = msgs[msgs.length - 1];
+    return last.sender_type === 'user' || (last.sender_type === 'assistant' && (!last.content || last.content.trim() === ''));
+  }
+
+  formatMessageHtml(content: string): string {
+    if (!content) return '';
+    let text = this.cleanMessageContent(content);
+    // Escape HTML entities for XSS safety
+    text = text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    // Convert Markdown bold **text** to <strong>text</strong>
+    text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    // Convert Markdown italic *text* to <em>text</em>
+    text = text.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em>$1</em>');
+    // Convert Markdown code `code` to <code>code</code>
+    text = text.replace(/`([^`]+)`/g, '<code class="wa-inline-code">$1</code>');
+    // Convert Dilemma and Choice tokens: [Path A: ...], [Option 1: ...] into styled path chips
+    text = text.replace(/\[(?:Path|Option)\s*([A-Za-z0-9]):\s*([^\]]+)\]/gi, (_match, letter, label) => {
+      return `<span class="wa-paved-path-chip"><span class="path-badge">Path ${letter.toUpperCase()}</span> ${label.trim()}</span>`;
+    });
+    return text;
   }
 
   async sendMessage(): Promise<void> {
@@ -310,6 +314,7 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.userInput = '';
     this.pendingAttachment.set(null);
     this.showEmojiPicker.set(false);
+    this.showMoodPulse.set(false);
     this.errorMessage = null;
     this.isStreaming.set(true);
     this.shouldScrollToBottom = true;
@@ -485,25 +490,65 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     } catch (_) {}
   }
 
+
+
+
+
+  selectMoodPulse(promptText: string): void {
+    this.showMoodPulse.set(false);
+    this.onSelectQuickPrompt(promptText);
+  }
+
+  dismissMoodPulse(): void {
+    this.showMoodPulse.set(false);
+  }
+
   updateSmartFollowUps(lastReply: string): void {
-    const lower = (lastReply || '').toLowerCase();
+    const text = lastReply || '';
+    const lower = text.toLowerCase();
+
+    // 1. Check for Dilemma Branches ([Path A: ...], Path A:, Option 1:, etc.)
+    const branchRegex = /\[?(?:Path|Option)\s*([A-Za-z0-9]):\s*([^\]\n\r]+)\]?/gi;
+    const branches: string[] = [];
+    let match;
+    while ((match = branchRegex.exec(text)) !== null) {
+      const cleanBranch = `Path ${match[1].toUpperCase()}: ${match[2].trim()}`;
+      if (!branches.includes(cleanBranch)) {
+        branches.push(cleanBranch);
+      }
+    }
+
+    // Also detect numbered options "1) ... 2) ..."
+    if (branches.length === 0) {
+      const numMatch = text.match(/(?:^|\n)\s*([12])[\.\)]\s*([^\n\r\.\?]{8,60})/g);
+      if (numMatch && numMatch.length >= 2) {
+        numMatch.slice(0, 2).forEach((m, idx) => {
+          const cleaned = m.replace(/^[12\.\)\s]+/, '').trim();
+          branches.push(`Option ${idx + 1}: ${cleaned}`);
+        });
+      }
+    }
+
+    this.dilemmaBranches.set(branches.slice(0, 3));
+
+    // 2. Generate Contextual Prompts
     const prompts: string[] = [];
-    if (this.isTeacherCharacter()) {
-      prompts.push('Can you give me a real-world example of this?');
-      prompts.push('Can you break down that step in simpler words?');
-      prompts.push('Give me a similar practice problem to test my understanding');
-    } else if (this.isSportsCharacter()) {
-      prompts.push('What about Over 2.5 vs BTTS here?');
-      prompts.push('How do you see corners playing out?');
-      prompts.push('What is the safest single pick for my slip?');
+    if (lower.includes('fear') || lower.includes('hesitat') || lower.includes('worry') || lower.includes('stress')) {
+      prompts.push('Tell me the raw truth');
+      prompts.push('What is the worst-case scenario?');
+      prompts.push('Help me calm my mind first');
+    } else if (lower.includes('decid') || lower.includes('choice') || lower.includes('option') || branches.length > 0) {
+      prompts.push('What would you do in my shoes?');
+      prompts.push('What is one thing I might be overlooking?');
+      prompts.push('Let\'s lock this in and execute');
     } else if (lower.includes('goal') || lower.includes('plan') || lower.includes('focus')) {
-      prompts.push('Break this down into 3 small steps for today');
+      prompts.push('Break this down into 3 small steps');
       prompts.push('What usually holds people back here?');
       prompts.push('Hold me accountable on this tomorrow');
     } else {
       prompts.push('Tell me more about what you mean');
-      prompts.push('Give me a practical example I can use today');
-      prompts.push('What is one thing I might be overlooking?');
+      prompts.push('Give me a practical example');
+      prompts.push('What\'s the next best move?');
     }
     this.smartFollowUps.set(prompts.slice(0, 3));
   }
@@ -512,111 +557,10 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.isMemoryDrawerOpen.update((v) => !v);
   }
 
-  toggleBankrollDrawer(): void {
-    this.isBankrollDrawerOpen.update((v) => !v);
-  }
-
-  toggleStudyLabDrawer(): void {
-    this.isStudyLabDrawerOpen.update((v) => !v);
-  }
-
-  setStudyMode(mode: 'calculation' | 'explain' | 'diagnose' | 'quiz'): void {
-    this.studyMode.set(mode);
-  }
-
-  launchStudyLabPrompt(): void {
-    const subject = this.studySubjectInput().trim();
-    const problem = this.studyProblemInput().trim();
-    const mode = this.studyMode();
-    let prompt = '';
-
-    if (mode === 'calculation') {
-      prompt = `Please solve this calculation step by step: "${problem || subject}". Show what we are finding, the formula and principle why it works, every intermediate line of math with clear arithmetic and explanation, and the final highlighted result with units.`;
-    } else if (mode === 'explain') {
-      prompt = `Please teach me about "${problem || subject}" like a world-class teacher. Explain the intuition first using a vivid real-world analogy, give a concrete worked example, and check my understanding at the end.`;
-    } else if (mode === 'diagnose') {
-      prompt = `I worked through this problem and need you to check my reasoning or spot my mistake: "${problem || subject}". Please praise what I got right, diagnose where the slip happened, and walk me through the correction with patience.`;
-    } else if (mode === 'quiz') {
-      prompt = `Let's do an interactive practice session on "${problem || subject}". Ask me ONE question at a time to test my understanding, wait for my response, and guide me through like a patient tutor.`;
-    }
-
-    if (prompt) {
-      this.isStudyLabDrawerOpen.set(false);
-      this.onSelectQuickPrompt(prompt);
-    }
-  }
-
   async enablePushFromPrompt(): Promise<void> {
     const success = await this.pushService.requestPermissionAndSubscribe();
     if (success) {
       this.isPushPromptDismissed.set(true);
-    }
-  }
-
-  onBankrollUpdated(updated: any): void {
-    if (updated) {
-      this.bankrollTotal.set(Number(updated.total_bankroll) || 1000);
-      this.bankrollCurrency.set(updated.currency || 'USD');
-    }
-  }
-
-  onTelemetryUpdated(tel: any): void {
-    if (tel) {
-      this.isCircuitBreakerActive.set(Boolean(tel.circuit_breaker_active));
-    }
-  }
-
-  getCurrencySymbol(curr?: string): string {
-    if (curr === 'EUR') return '€';
-    if (curr === 'GBP') return '£';
-    return '$';
-  }
-
-  isTeacherCharacter(): boolean {
-    const c = this.chatService.activeCharacter();
-    if (!c) return false;
-    return Boolean(
-      c.relationship_type === 'teacher' ||
-      c.relationship_type === 'tutor' ||
-      c.relationship_type === 'educator' ||
-      (c.name && /teacher|tutor|professor|maya|educat|academic|instructor/i.test(c.name)) ||
-      (c.personality && /teacher|tutor|professor|teach|math|step-by-step|calculation|pedagog|homework|education/i.test(c.personality))
-    );
-  }
-
-  isSportsCharacter(): boolean {
-    const c = this.chatService.activeCharacter();
-    if (!c) return false;
-    return Boolean(
-      c.is_sports_analyst ||
-      (c.name && /betting|sports|analyst|gambl|tipster/i.test(c.name)) ||
-      (c.personality && /betting|sports|odds|gambling/i.test(c.personality))
-    );
-  }
-
-  startVoiceCall(): void {
-    this.isVoiceCallActive.set(true);
-  }
-
-  endVoiceCall(): void {
-    this.isVoiceCallActive.set(false);
-    this.shouldScrollToBottom = true;
-    setTimeout(() => this.scrollToBottom(), 100);
-  }
-
-  onVoiceTurnMessageAdded(event: { userMessage?: any; assistantMessage?: any }): void {
-    if (event.userMessage || event.assistantMessage) {
-      this.chatService.messages.update((prev) => {
-        const next = [...prev];
-        if (event.userMessage && !next.some((m) => m.id === event.userMessage.id)) {
-          next.push(event.userMessage);
-        }
-        if (event.assistantMessage && !next.some((m) => m.id === event.assistantMessage.id)) {
-          next.push(event.assistantMessage);
-        }
-        return next;
-      });
-      this.shouldScrollToBottom = true;
     }
   }
 
@@ -802,6 +746,146 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     return bars;
   }
 
+  // On-demand assistant message voice reading (TTS with Web Speech API fallback)
+  speakingMessageId = signal<number | null>(null);
+
+  isSpeakingMessage(messageId: number): boolean {
+    return this.speakingMessageId() === messageId;
+  }
+
+  async speakAssistantMessage(msg: Message, event?: MouseEvent): Promise<void> {
+    if (event) event.stopPropagation();
+    if (!msg || !msg.content) return;
+
+    if (this.speakingMessageId() === msg.id) {
+      this.stopSpeakingAssistantMessage();
+      return;
+    }
+
+    this.stopSpeakingAssistantMessage();
+    this.speakingMessageId.set(msg.id);
+
+    // Prepare clean plain text: strip markdown code blocks, URLs, and formatting tags
+    const plainText = this.cleanMessageContent(msg.content)
+      .replace(/\[Shared Image:[^\]]+\]/gi, '')
+      .replace(/\[(?:Path|Option)\s*([A-Za-z0-9]):\s*([^\]]+)\]/gi, '$2')
+      .replace(/[*_#`~>]/g, '')
+      .replace(/https?:\/\/\S+/g, '')
+      .trim();
+
+    if (!plainText) {
+      this.speakingMessageId.set(null);
+      return;
+    }
+
+    const char = this.chatService.activeCharacter();
+    const voiceId = char?.voice_id || 'v_en_companion_aura';
+    const voiceSampleUrl = char?.voice_sample_url || null;
+    const voiceSettings = char?.voice_settings || null;
+
+    try {
+      this.voiceService.previewVoice(plainText, voiceId, voiceSampleUrl, voiceSettings).subscribe({
+        next: (res) => {
+          if (res?.audioBase64) {
+            this.voiceService.playAudio(res.audioBase64, voiceId).then(() => {
+              if (this.speakingMessageId() === msg.id) {
+                this.speakingMessageId.set(null);
+              }
+            }).catch(() => {
+              this.fallbackSpeechSynthesis(plainText, msg.id);
+            });
+          } else {
+            this.fallbackSpeechSynthesis(plainText, msg.id);
+          }
+        },
+        error: () => {
+          this.fallbackSpeechSynthesis(plainText, msg.id);
+        }
+      });
+    } catch (_) {
+      this.fallbackSpeechSynthesis(plainText, msg.id);
+    }
+  }
+
+  private fallbackSpeechSynthesis(plainText: string, messageId: number): void {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(plainText);
+        utterance.rate = 1.0;
+        utterance.onend = () => {
+          if (this.speakingMessageId() === messageId) {
+            this.speakingMessageId.set(null);
+          }
+        };
+        utterance.onerror = () => {
+          if (this.speakingMessageId() === messageId) {
+            this.speakingMessageId.set(null);
+          }
+        };
+        window.speechSynthesis.speak(utterance);
+        return;
+      } catch (_) {}
+    }
+    this.speakingMessageId.set(null);
+  }
+
+  stopSpeakingAssistantMessage(): void {
+    this.speakingMessageId.set(null);
+    try {
+      this.voiceService.stopAudio();
+    } catch (_) {}
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_) {}
+    }
+  }
+
+  rehearseFromMessage(msg: Message, event?: MouseEvent): void {
+    if (event) event.stopPropagation();
+    this.activeMessageMenuId.set(null);
+    this.activeConversationMode.set('rehearsal');
+    this.userInput = `What if I responded like this instead: "`;
+    setTimeout(() => {
+      if (this.messageInput?.nativeElement) {
+        this.messageInput.nativeElement.focus();
+        this.messageInput.nativeElement.setSelectionRange(this.userInput.length, this.userInput.length);
+      }
+    }, 50);
+  }
+
+  // Long-press and context menu for Apple-style message options
+  private longPressTimer: any = null;
+  public isLongPressTriggered = false;
+
+  onMessagePointerDown(msg: Message, event: Event): void {
+    this.isLongPressTriggered = false;
+    if (this.longPressTimer) {
+      clearTimeout(this.longPressTimer);
+    }
+    this.longPressTimer = setTimeout(() => {
+      this.isLongPressTriggered = true;
+      this.activeMessageMenuId.set(msg.id);
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        try { navigator.vibrate(35); } catch (_) {}
+      }
+    }, 450);
+  }
+
+  onMessagePointerUp(msg: Message, event: Event): void {
+    if (this.longPressTimer) {
+      clearTimeout(this.longPressTimer);
+      this.longPressTimer = null;
+    }
+  }
+
+  onMessageContextMenu(msg: Message, event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.activeMessageMenuId.set(msg.id);
+  }
+
   toggleMessageMenu(messageId: number, event: MouseEvent): void {
     event.stopPropagation();
     if (this.activeMessageMenuId() === messageId) {
@@ -886,6 +970,45 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     } catch (_) {}
   }
 
+  setCopied(msgId: number): void {
+    this.copiedMessageId.set(msgId);
+    setTimeout(() => {
+      if (this.copiedMessageId() === msgId) {
+        this.copiedMessageId.set(null);
+      }
+    }, 2000);
+  }
+
+  toggleThumbsUp(msgId: number): void {
+    const cur = new Set(this.likedMessageIds());
+    if (cur.has(msgId)) {
+      cur.delete(msgId);
+    } else {
+      cur.add(msgId);
+    }
+    this.likedMessageIds.set(cur);
+  }
+
+  regenerateLastResponse(msg?: Message): void {
+    if (this.isStreaming() || this.chatService.isLoadingMessages()) return;
+    const msgs = this.chatService.messages();
+    if (!msgs || msgs.length === 0) return;
+    let targetPrompt = '';
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      if (msgs[i].sender_type === 'user') {
+        targetPrompt = this.cleanMessageContent(msgs[i].content);
+        break;
+      }
+    }
+    if (targetPrompt) {
+      this.userInput = targetPrompt;
+      this.sendMessage();
+    } else {
+      this.userInput = 'Please provide another perspective or expand further on this.';
+      this.sendMessage();
+    }
+  }
+
   toggleHeaderMenu(event?: Event): void {
     if (event) event.stopPropagation();
     this.isHeaderMenuOpen.set(!this.isHeaderMenuOpen());
@@ -896,78 +1019,6 @@ export class ChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (this.isHeaderMenuOpen()) {
       this.isHeaderMenuOpen.set(false);
     }
-  }
-
-  openAutoTextSettings(): void {
-    this.isHeaderMenuOpen.set(false);
-    const char = this.chatService.activeCharacter();
-    if (char) {
-      this.autoTextEnabled.set(char.allow_proactive_checkins !== false);
-      this.autoTextFrequency.set(char.proactive_frequency || '24h');
-      this.autoTextPreferredTime.set(char.proactive_preferred_time || 'anytime');
-      const channels = char.proactive_channels || {};
-      this.notifyPush.set(channels.push !== false);
-      this.notifyEmail.set(channels.email !== false);
-    }
-    this.autoTextSaveSuccess.set(false);
-    this.autoTextSaveError.set(null);
-    this.isAutoTextModalOpen.set(true);
-  }
-
-  closeAutoTextModal(): void {
-    this.isAutoTextModalOpen.set(false);
-    this.autoTextSaveSuccess.set(false);
-    this.autoTextSaveError.set(null);
-  }
-
-  onAutoTextFreqChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    if (target) {
-      this.autoTextFrequency.set(target.value);
-    }
-  }
-
-  onAutoTextTimeChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    if (target) {
-      this.autoTextPreferredTime.set(target.value);
-    }
-  }
-
-  saveAutoTextSettings(): void {
-    const char = this.chatService.activeCharacter();
-    if (!char) return;
-
-    this.isSavingAutoText.set(true);
-    this.autoTextSaveSuccess.set(false);
-    this.autoTextSaveError.set(null);
-
-    const patchPayload = {
-      allow_proactive_checkins: this.autoTextEnabled(),
-      proactive_frequency: this.autoTextFrequency(),
-      proactive_preferred_time: this.autoTextPreferredTime(),
-      proactive_channels: {
-        push: this.notifyPush(),
-        email: this.notifyEmail(),
-      },
-    };
-
-    this.characterService.updateCharacter(char.id, patchPayload).subscribe({
-      next: (res) => {
-        this.isSavingAutoText.set(false);
-        this.autoTextSaveSuccess.set(true);
-        if (res.data) {
-          this.chatService.activeCharacter.set(res.data);
-        }
-        setTimeout(() => {
-          this.closeAutoTextModal();
-        }, 1200);
-      },
-      error: (err) => {
-        this.isSavingAutoText.set(false);
-        this.autoTextSaveError.set(err.error?.message || err.message || 'Failed to save settings.');
-      },
-    });
   }
 
   onEditCharacter(characterId: number): void {

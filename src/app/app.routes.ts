@@ -87,13 +87,6 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'characters/:id/studio',
-        loadComponent: () =>
-          import('./features/characters/mind-studio/mind-studio.component').then(
-            (m) => m.MindStudioComponent
-          ),
-      },
-      {
         path: 'chat/:characterId',
         loadComponent: () =>
           import('./features/chat/chat-view/chat-view.component').then(

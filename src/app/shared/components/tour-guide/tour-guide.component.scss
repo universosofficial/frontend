@@ -24,7 +24,7 @@
 .wa-tour-spotlight-box {
   position: absolute;
   border-radius: 16px;
-  box-shadow: 0 0 0 9999px rgba(9, 13, 22, 0.65), 0 0 28px rgba(249, 115, 22, 0.55);
+  box-shadow: 0 0 0 9999px rgba(9, 13, 22, 0.65), 0 0 28px rgba(103, 93, 255, 0.55);
   pointer-events: none;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 10001;
@@ -34,7 +34,7 @@
   position: absolute;
   inset: -3px;
   border-radius: 18px;
-  border: 2px solid rgba(249, 115, 22, 0.9);
+  border: 2px solid rgba(103, 93, 255, 0.9);
   animation: waHaloPulse 2s infinite ease-in-out;
 }
 
@@ -46,7 +46,7 @@
   50% {
     transform: scale(1.02);
     opacity: 1;
-    box-shadow: 0 0 16px rgba(249, 115, 22, 0.4);
+    box-shadow: 0 0 16px rgba(103, 93, 255, 0.4);
   }
 }
 
@@ -71,7 +71,7 @@
   background-color: var(--wa-bg-panel);
   border: 1px solid var(--wa-border);
   border-radius: 22px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(249, 115, 22, 0.15);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(103, 93, 255, 0.15);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   overflow: hidden;
@@ -110,13 +110,13 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(234, 88, 12, 0.25));
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  background: linear-gradient(135deg, rgba(103, 93, 255, 0.2), rgba(85, 72, 232, 0.25));
+  border: 1px solid rgba(103, 93, 255, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 19px;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 2px 8px rgba(103, 93, 255, 0.2);
 }
 
 .wa-tour-meta {
@@ -188,8 +188,8 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  background: rgba(249, 115, 22, 0.08);
-  border: 1px solid rgba(249, 115, 22, 0.2);
+  background: rgba(103, 93, 255, 0.08);
+  border: 1px solid rgba(103, 93, 255, 0.2);
   border-radius: 12px;
   padding: 10px 14px;
   margin-top: 4px;
@@ -216,7 +216,7 @@
 
 .wa-tour-progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, #f97316, #ea580c);
+  background: linear-gradient(90deg, #675dff, #5548e8);
   transition: width 0.3s ease;
 }
 
@@ -246,13 +246,13 @@
   transition: all 0.2s ease;
 
   &.visited {
-    background-color: rgba(249, 115, 22, 0.5);
+    background-color: rgba(103, 93, 255, 0.5);
   }
 
   &.active {
     width: 20px;
     border-radius: 4px;
-    background: linear-gradient(135deg, #f97316, #ea580c);
+    background: linear-gradient(135deg, #675dff, #5548e8);
   }
 
   &:hover:not(.active) {
@@ -303,7 +303,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  background: linear-gradient(135deg, #675dff 0%, #5548e8 100%);
   color: #ffffff;
   border: none;
   font-size: 13.5px;
@@ -311,12 +311,12 @@
   padding: 8px 18px;
   border-radius: var(--wa-radius-full);
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 4px 14px rgba(103, 93, 255, 0.35);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(249, 115, 22, 0.45);
+    box-shadow: 0 6px 18px rgba(103, 93, 255, 0.45);
   }
 }
 
